@@ -1,101 +1,22 @@
-# easel-stack
+# comfyui-cloud-chat
 
-One pod with a chat that draws: **Open WebUI** talks to a vision LLM served by
-**llama-server**, which calls **easel** over MCP, which renders on **ComfyUI**. Built
-on `tcpassos/comfyui-cloud`.
+`tcpassos/comfyui-cloud` with a chat that draws. Everything the base image does stays
+as it is: ComfyUI on port 8188, the config that says what ComfyUI installs, the
+tokens, SSH. This image adds a chat on port 8080: **Open WebUI** talks to a vision LLM
+served by **llama-server**, which draws on that same ComfyUI.
 
 ```
+browser ── :8188 nginx ──  ComfyUI (as in the base image)
 browser ── :8080 nginx ─┬─ /         Open WebUI (login)  ──> llama-server 127.0.0.1:8000
-                        └─ /images/  easel (signed URLs)
-Open WebUI ──MCP──> easel 127.0.0.1:8765/mcp ──> ComfyUI 127.0.0.1:8188
-           └─MCP──> mcp-danbooru 127.0.0.1:8766/mcp  (tags, characters)
+                        └─ /images/  generated images (signed URLs)
+Open WebUI ──MCP──> easel 127.0.0.1:8765/mcp ──> ComfyUI
+           ├─MCP──> mcp-danbooru 127.0.0.1:8766/mcp  (tags, characters)
+           └─MCP──> integrations (Civitai, Hugging Face: read only)
 ```
 
-Only port 8080 is meant to be exposed. ComfyUI, the LLM, easel's `/mcp` and
-mcp-danbooru stay inside. mcp-danbooru
-([tcpassos/mcp-danbooru-characters](https://github.com/tcpassos/mcp-danbooru-characters))
-serves the Danbooru tag tools and character lookups, filtered to appearance and
-ordinary clothing.
+On Runpod it is the template **ComfyUI One-Click Deploy + Chat**.
 
-## easel and mcp-danbooru are installed on boot
-
-The image holds the heavy runtime only (ComfyUI, llama-server, Open WebUI). On every
-boot, `easel-install-apps` resolves `EASEL_REF` and `DANBOORU_REF` (a branch, a tag
-or a commit) to a commit and installs each app from GitHub into
-`/workspace/apps/`, unless that commit is already installed. The second boot at the
-same commits takes about a second; without network, the installed version is used.
-
-To ship a change to easel or mcp-danbooru: push it, then restart the pod (or create
-a new one). Rebuild the image only when the runtime changes. Pin the refs to a tag or
-a commit in the template to know exactly what every pod runs; leave them on `main` /
-`master` to follow the latest push. When `EASEL_REF` is pinned, point `CONFIG_URL` at
-the model package's `comfyforge.json` of the same ref.
-
-## The image names no model
-
-The image is the runtime only. Two things are chosen outside it:
-
-- **The LLM** comes from the environment: `LLM_URL`, `MMPROJ_URL`, `LLM_SHA256`,
-  `LLM_CTX`, `LLM_EXTRA_ARGS`. Without `LLM_URL` the pod stops at boot with a message.
-  The model the stack was validated with is in
-  [`presets/huihui-qwen3.8-27b-abliterated.env`](presets/huihui-qwen3.8-27b-abliterated.env);
-  the Runpod template carries the same values.
-  `presets/index.json` lists the tested models for tools (comfyforge's "Chat model"
-  picker reads it): label, disk and VRAM of each `.env` file, and which one the
-  template carries. The values themselves live only in the `.env` files.
-- **What ComfyUI installs** comes from the config, by the base image's rule:
-  `CONFIG_URL`, then `/workspace/config.json`, then a config baked into the image.
-  Without any of them the pod stops. The stack installs nothing on its own.
-
-easel draws with one model package, `EASEL_MODEL` (default `anima`). The config must
-install that package's files: each package ships them as
-`models/<name>/comfyforge.json` in the easel repository. The Runpod template sets
-`CONFIG_URL` to that file at the same ref as `EASEL_REF`, so a pod created straight
-from the template comes up with Anima. To add your own LoRAs and nodes, build a config
-with comfyforge starting from that file (`comfyforge init --from`) and use its URL
-instead.
-
-## Build
-
-```bash
-docker build -t tcpassos/comfyui-cloud:latest .            # base, from the repo root
-docker build -f easel-stack/Dockerfile -t tcpassos/easel-stack:0.3.1 easel-stack
-```
-
-Run it outside Runpod with the preset and a config:
-
-```bash
-docker run --gpus all -p 8080:8080 -v easel:/workspace \
-    --env-file easel-stack/presets/huihui-qwen3.8-27b-abliterated.env \
-    -e CONFIG_URL=https://raw.githubusercontent.com/tcpassos/easel/main/models/anima/comfyforge.json \
-    -e WEBUI_ADMIN_PASSWORD=<your password> \
-    tcpassos/easel-stack:0.3.1
-```
-
-Build args: `LLAMA_CPP_REF` (default `v1.1.0`), `CUDA_ARCHS` (default
-`80;86;89;90;120`), `BUILD_JOBS` (default 4), `OPEN_WEBUI_VERSION` (default `0.13.5`),
-`BASE_IMAGE`.
-
-## Run on Runpod
-
-| Setting | Value |
-|---|---|
-| GPU | 48 GB (A40, RTX A6000, L40S, RTX 6000 Ada), CUDA ≥ 13.0 |
-| Ports | `8080/http` only |
-| Container disk | 40 GB |
-| Volume | 60 GB at `/workspace` |
-
-Open `https://<pod id>-8080.proxy.runpod.net`, sign in, pick the model **easel**.
-
-First boot downloads the LLM (~18 GB with the preset, ~2 min with parallel ranges) and
-what the config lists (~5 GB for Anima), then loads both. The public port opens only
-after Open WebUI has its admin account and the easel model, so nobody else can claim
-the first sign-up.
-
-Do not expose 8188: ComfyUI has no login. The chat's password and tokens are not
-passed to ComfyUI's process, but they are on the same volume.
-
-## Environment
+## What the chat adds
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -106,49 +27,149 @@ passed to ComfyUI's process, but they are on the same volume.
 | `MMPROJ_URL`, `MMPROJ_SHA256` | — | Vision projector. Empty = no vision (the LLM cannot look at the previews) |
 | `LLM_CTX` | `32768` | Context size (the preset uses `65536`) |
 | `LLM_EXTRA_ARGS` | — | More `llama-server` flags, e.g. `--reasoning-budget 512` |
-| `CONFIG_URL` | none, **required on a new volume** | The comfyforge config for ComfyUI. It must include the files of the `EASEL_MODEL` package |
-| `EASEL_MODEL` | `anima` | The easel model package the chat draws with. An unknown name stops the boot and lists the ones available |
-| `HF_TOKEN` | — | For gated Hugging Face files |
-| `CHAT_MCP_SERVERS` | — | More MCP servers for the chat, as a JSON list (see below) |
-| `EASEL_RENDER_WAIT` | `90` | Seconds `render` waits before returning "running" |
-| `STACK_PORT` | `8080` | Public port |
-| `EASEL_REF`, `EASEL_REPO` | `main`, `https://github.com/tcpassos/easel` | easel version installed on boot: branch, tag or commit |
-| `DANBOORU_REF`, `DANBOORU_REPO` | `master`, `https://github.com/tcpassos/mcp-danbooru-characters` | mcp-danbooru version installed on boot |
 
 `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256` and `LLM_EXTRA_ARGS` accept `none`, which
 means empty. Runpod drops an override with an empty value, so `none` is how a pod drops
 the template's hash and projector when it sets another `LLM_URL`.
 
-### More tools for the chat: `CHAT_MCP_SERVERS`
+The variables of the base image mean the same here: `CONFIG_URL` (**required on a new
+volume**), `HF_TOKEN`, `CIVITAI_TOKEN`, `PUBLIC_KEY`. See the [base README](../README.md).
 
-The chat always has easel and mcp-danbooru. `CHAT_MCP_SERVERS` adds remote MCP servers
-(streamable HTTP), for example so the LLM can search Civitai and Hugging Face for a
-LoRA and then install it with easel's `install_file`, after the user picks one:
+## The image names no model
 
-```json
-[
-  {"id": "civitai", "url": "https://mcp.civitai.com/mcp",
-   "tools": ["search_models", "get_model", "get_model_version"]},
-  {"id": "hf", "url": "https://huggingface.co/mcp",
-   "tools": ["hub_repo_details", "hf_fs"]}
-]
+The image is the runtime only. Two things are chosen outside it:
+
+- **The LLM** comes from the variables above. Without `LLM_URL` the pod stops at boot
+  with a message. The model the chat was validated with is in
+  [`presets/huihui-qwen3.8-27b-abliterated.env`](presets/huihui-qwen3.8-27b-abliterated.env);
+  the Runpod template carries the same values. `presets/index.json` lists the tested
+  models for tools (comfyforge's "Chat model" picker reads it): label, disk and VRAM of
+  each `.env` file, and which one the template carries. The values themselves live only
+  in the `.env` files.
+- **What ComfyUI installs** comes from the config, by the base image's rule:
+  `CONFIG_URL`, then `/workspace/config.json`, then a config baked into the image.
+  Without any of them the pod stops. The chat installs nothing on its own.
+
+The chat draws with one image model, which the config must install (see
+[The parts under the chat](#the-parts-under-the-chat)). The Runpod template points
+`CONFIG_URL` at the config of Anima, so a pod created straight from the template comes
+up with it. To add your own LoRAs and nodes, build a config with comfyforge starting
+from that file (`comfyforge init --from`) and use its URL instead.
+
+## Integrations
+
+An integration gives the LLM a remote service to read from. Each one is a folder in
+[`integrations/`](integrations/):
+
+```
+integrations/civitai/
+  integration.json   the MCP server, the only tools the chat may call, the variable
+                     that holds its token, whether it starts on, starter prompts
+  SKILL.md           how the LLM uses those tools
 ```
 
-| Field | Meaning |
+| Integration | Starts | What the LLM can do | Token |
+|---|---|---|---|
+| `civitai` | on | Search LoRAs and image models with example images; read the prompt of an image from its link | `CIVITAI_TOKEN`, when set |
+| `huggingface` | off | Look inside a repository to find a file and its link | `HF_TOKEN`, when set |
+
+There is nothing to configure at deploy. The rules:
+
+- **On or off** is a switch in the chat: Admin Panel > Settings > External Tools. The
+  choice is kept on the volume. It takes full effect on the next restart, which also
+  adds or removes the integration's instructions and starter prompts.
+- **Only reading.** The list of allowed tools is set again on every boot. Civitai's
+  server has 55 tools, and with a token most of them act on the account (post, comment,
+  message, delete); the chat gets 7 that read. That list is the only thing between the
+  LLM and the rest when a token is set, so prefer a read-only token.
+- **The token** is the pod's own. With `CIVITAI_TOKEN` set, searches run as that
+  account; without it, anonymously.
+- **Downloads** are never made by an integration. The LLM shows what it found, and
+  easel's `install_file` downloads the file the user picked, after a confirmation.
+
+Tool servers and skills you add yourself in Open WebUI (External Tools, Workspace >
+Skills) are kept across restarts, and so are starter prompts you edit.
+
+Open WebUI's own tools for the LLM (notes, calendar, automations, knowledge: about 30)
+are switched off for the chat's model. They cost a local LLM thousands of tokens on
+every message. To have them back, turn on "Builtin Tools" in the model's settings; the
+choice is kept.
+
+## Build
+
+```bash
+docker build -t tcpassos/comfyui-cloud:latest .            # base, from the repo root
+docker build -f chat/Dockerfile -t tcpassos/comfyui-cloud-chat:0.3.2 chat
+```
+
+Run it outside Runpod with the preset and a config:
+
+```bash
+docker run --gpus all -p 8080:8080 -p 8188:8188 -v comfyui:/workspace \
+    --env-file chat/presets/huihui-qwen3.8-27b-abliterated.env \
+    -e CONFIG_URL=https://raw.githubusercontent.com/tcpassos/easel/main/models/anima/comfyforge.json \
+    -e WEBUI_ADMIN_PASSWORD=<your password> \
+    tcpassos/comfyui-cloud-chat:0.3.2
+```
+
+Build args: `LLAMA_CPP_REF` (default `v1.1.0`), `CUDA_ARCHS` (default
+`80;86;89;90;120`), `BUILD_JOBS` (default 4), `OPEN_WEBUI_VERSION` (default `0.13.5`),
+`BASE_IMAGE`. Each version is built on the base image tagged `latest` at the time; its
+CUDA is the base's.
+
+Versions up to 0.3.1 were published as `tcpassos/easel-stack`.
+
+## Run on Runpod
+
+| Setting | Value |
 |---|---|
-| `id` | Short name (lowercase letters, digits, `-`, `_`). `easel` and `danbooru` are taken |
-| `url` | The server's MCP endpoint |
-| `tools` | The only tools the chat may call. Leave it out to allow all of them |
-| `token_env` | Name of the variable holding the server's bearer token, e.g. `CIVITAI_TOKEN`. Without it the server is called anonymously |
+| GPU | 48 GB (A40, RTX A6000, L40S, RTX 6000 Ada), CUDA ≥ 13.0 |
+| Ports | `8080/http` (chat), `8188/http` (ComfyUI) |
+| Container disk | 40 GB |
+| Volume | 60 GB at `/workspace` |
 
-Set `tools` whenever a server does more than you want. Civitai's server has 55 tools,
-and with a token most of them act on the account (post, comment, message, delete);
-its three search tools above work without a token. Every tool also costs context: the
-full Civitai list is about 57,000 characters of descriptions.
+Open `https://<pod id>-8080.proxy.runpod.net`, sign in, and ask for an image.
+ComfyUI is at `https://<pod id>-8188.proxy.runpod.net`.
 
-The list is applied on every boot. A bad entry is skipped with a warning in
-`/workspace/logs/provision.log`; the chat still opens. Servers added by hand in Open
-WebUI's admin panel are replaced on the next boot: put them here.
+First boot downloads the LLM (~18 GB with the preset, ~2 min with parallel ranges) and
+what the config lists (~5 GB for Anima), then loads both. Port 8080 opens only after
+Open WebUI has its admin account, so nobody else can claim the first sign-up.
+
+ComfyUI has no login, here as in the base image: whoever has the pod's address can use
+it, and through it run code on the pod. The chat's password and tokens are not passed
+to ComfyUI's process, but they are files on the same volume. Leave `8188/http` out of
+the pod's ports to keep ComfyUI closed.
+
+## The parts under the chat
+
+Most people never touch these. The chat is made of two small servers that the LLM
+calls, both installed from GitHub on every boot, so a change to either needs a push and
+a restart, not a new image:
+
+- **easel** ([tcpassos/easel](https://github.com/tcpassos/easel)) turns a request into
+  a ComfyUI render. It draws with one *model package* (a workflow, a prompt guide and
+  the list of files it needs), and ships the instructions the LLM follows.
+- **mcp-danbooru** ([tcpassos/mcp-danbooru-characters](https://github.com/tcpassos/mcp-danbooru-characters))
+  serves Danbooru tags and character lookups, filtered to appearance and ordinary
+  clothing.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `EASEL_MODEL` | `anima` | The model package the chat draws with. The config must install its files: each package ships them as `models/<name>/comfyforge.json` in the easel repository. An unknown name stops the boot and lists the ones available |
+| `EASEL_REF`, `EASEL_REPO` | `main`, `https://github.com/tcpassos/easel` | easel version installed on boot: branch, tag or commit |
+| `DANBOORU_REF`, `DANBOORU_REPO` | `master`, `https://github.com/tcpassos/mcp-danbooru-characters` | mcp-danbooru version installed on boot |
+| `EASEL_RENDER_WAIT` | `90` | Seconds a render waits before answering "running" |
+| `STACK_PORT` | `8080` | The chat's port |
+
+On every boot, `easel-install-apps` resolves `EASEL_REF` and `DANBOORU_REF` to a commit
+and installs each into `/workspace/apps/`, unless that commit is already there. The
+second boot at the same commits takes about a second; without network, the installed
+version is used. Pin the refs to a tag or a commit in the template to know exactly what
+every pod runs. When `EASEL_REF` is pinned, point `CONFIG_URL` at the model package's
+`comfyforge.json` of the same ref.
+
+The starter prompts on the chat's empty screen come from the model package
+(`suggestions` in its `model.yaml`) and from each integration that is on.
 
 Generated once and kept on the volume: easel's and mcp-danbooru's HTTP tokens
 (`/workspace/easel/http-token`, `/workspace/easel/danbooru-token`) and Open WebUI's
@@ -157,7 +178,7 @@ secret key.
 ## Files on the volume
 
 ```
-/workspace/models/       the LLM and its projector
+/workspace/models/       the LLM, its projector and ComfyUI's models
 /workspace/apps/         easel and mcp-danbooru, installed from GitHub
 /workspace/easel/        generations and images
 /workspace/open-webui/   chats, users, settings
