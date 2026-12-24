@@ -4,7 +4,7 @@
 #  Built on comfyui-cloud, which already brings ComfyUI, nginx and provisioning.
 #
 #  Build:
-#    docker build -f chat/Dockerfile -t tcpassos/comfyui-cloud-chat:<version> chat
+#    docker build -t tcpassos/comfyui-cloud-chat:<version> .
 #
 #  arthouse and mcp-danbooru are not in the image: the pod installs them from GitHub
 #  on boot, at ARTHOUSE_REF and DANBOORU_REF, into the volume (install-apps.sh). A

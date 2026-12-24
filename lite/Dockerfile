@@ -4,8 +4,8 @@
 #  CHAT=off), and the LLM wherever LLM_BASE_URL points: a program on this computer, an
 #  API, a serverless endpoint. No CUDA, no ComfyUI, no LLM.
 #
-#  Build (the context is chat/, whose files both images share):
-#    docker build -f chat/lite/Dockerfile -t tcpassos/arthouse-chat:<version> chat
+#  Build (the context is the repository, whose files both images share):
+#    docker build -f lite/Dockerfile -t tcpassos/arthouse-chat:<version> .
 #
 #  Run: see README.md and compose.yaml in this folder.
 # =============================================================================

@@ -1,4 +1,4 @@
-"""Tests for arthouse-fetch-model (chat/fetch-model.py). Run: python3 -m unittest discover tests"""
+"""Tests for arthouse-fetch-model (fetch-model.py). Run: python3 -m unittest discover tests"""
 import hashlib
 import os
 import subprocess
@@ -9,7 +9,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "chat" / "fetch-model.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "fetch-model.py"
 FILES = {"/a.gguf": os.urandom(300_001), "/b.gguf": os.urandom(100_000)}
 
 

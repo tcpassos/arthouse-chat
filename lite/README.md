@@ -130,10 +130,12 @@ pod's release, or a newer one, and the other way round on the way back.
 
 ## Build
 
-```
-docker build -f chat/lite/Dockerfile -t tcpassos/arthouse-chat:<version> chat
+From the root of the repository:
+
+```bash
+docker build -f lite/Dockerfile -t tcpassos/arthouse-chat:<version> .
 ```
 
-The context is `chat/`: this image and the pod's share `install-open-webui.sh`, `patches/`,
+This image and the pod's share `install-open-webui.sh`, `patches/`,
 `run-open-webui.sh` and `provision-webui.py`. Build arguments: `OPEN_WEBUI_VERSION`,
 `ARTHOUSE_REF`, `DANBOORU_REF`; keep them the same as the pod image's of the release.

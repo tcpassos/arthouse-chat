@@ -1,4 +1,4 @@
-"""Tests for the config a start uses (config.sh) and the LLM it chooses (chat/llm-config.sh).
+"""Tests for the LLM a start chooses (llm-config.sh) and what it hands the base image (start.sh).
 Run: python3 -m unittest discover tests"""
 import json
 import os
@@ -8,14 +8,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PRESETS = ROOT / "chat" / "presets"
+PRESETS = ROOT / "presets"
 NAMES = ["CHAT", "LLM_URL", "LLM_SHA256", "MMPROJ_URL", "MMPROJ_SHA256", "LLM_CTX", "LLM_PARALLEL", "LLM_EXTRA_ARGS"]
 SCRIPT = f"""
 set -uo pipefail
 say() {{ echo "$*" >&2; }}
-getent() {{ :; }}   # a machine with no network keeps its resolv.conf
-source {ROOT}/config.sh >&2 || exit 10
-source {ROOT}/chat/llm-config.sh || exit 11
+source {ROOT}/llm-config.sh || exit 11
 for name in {' '.join(NAMES)}; do printf '%s=%s\\n' "$name" "${{!name:-}}"; done
 """
 LISTS = {"schemaVersion": 1, "nodes": [], "models": [], "workflows": []}
@@ -45,37 +43,12 @@ class ConfigTest(unittest.TestCase):
         return path
 
     def start(self, code=0, **env) -> dict[str, str]:
-        clean = {k: v for k, v in os.environ.items() if k not in NAMES and k != "CONFIG_URL"}
+        clean = {k: v for k, v in os.environ.items() if k not in NAMES}
         done = subprocess.run(["bash", "-c", SCRIPT], capture_output=True, text=True, cwd=self.base, env={
-            **clean, "WORKSPACE": str(self.volume), "LLM_PRESETS_DIR": str(PRESETS),
-            "COMFY_BAKED_CONFIG": str(self.base / "baked.json"), **env})
+            **clean, "WORKSPACE": str(self.volume), "LLM_PRESETS_DIR": str(PRESETS), **env})
         self.assertEqual(done.returncode, code, done.stderr)
         self.said = done.stderr
         return dict(line.split("=", 1) for line in done.stdout.splitlines())
-
-    # ----- where the config comes from
-
-    def test_the_link_is_read_and_kept_for_when_it_expires(self):
-        link = self.write(self.base / "link.json", {"llm": OWN})
-        self.assertIn("own-1.gguf", self.start(CONFIG_URL=link.as_uri())["LLM_URL"])
-        link.unlink()
-        self.assertIn("own-1.gguf", self.start(CONFIG_URL=link.as_uri())["LLM_URL"])
-
-    def test_the_volume_comes_before_the_image(self):
-        self.write(self.base / "baked.json", {"llm": "none"})
-        self.assertEqual(self.start()["LLM_URL"], "none")
-        self.write(self.volume / "config.json", {"llm": OWN})
-        self.assertIn("own-1.gguf", self.start()["LLM_URL"])
-
-    def test_no_config_stops(self):
-        self.start(code=10)
-        self.start(code=10, CONFIG_URL=(self.base / "gone.json").as_uri())
-
-    def test_a_config_already_settled_is_not_fetched_again(self):
-        self.write(self.volume / "config.json", {"llm": "none"})
-        self.assertEqual(self.start(COMFY_CONFIG_SETTLED="1", CONFIG_URL="file:///gone")["LLM_URL"], "none")
-
-    # ----- which LLM
 
     def chat(self, chat=None, code=0, **env):
         self.write(self.volume / "config.json", chat)
@@ -135,7 +108,7 @@ class PasswordTest(unittest.TestCase):
     """What start.sh hands the base for ComfyUI's port, with everything before it stubbed."""
 
     def access(self, chat="on", **env):
-        text = (ROOT / "chat" / "start.sh").read_text(encoding="utf-8")
+        text = (ROOT / "start.sh").read_text(encoding="utf-8")
         part = text[text.index("COMFY_ACCESS_ENV=()"):text.index("# ----- The waiting page")]
         names = ("COMFYUI_TOKEN", "OPEN_BUTTON_TOKEN", "COMFYUI_LOGIN_PASSWORD", "COMFYUI_LOGIN_HINT",
                  "WEBUI_ADMIN_PASSWORD")

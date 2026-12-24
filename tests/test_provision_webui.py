@@ -1,4 +1,4 @@
-"""chat/provision-webui.py: the LLM connection, where arthouse's instructions come from,
+"""provision-webui.py: the LLM connection, where arthouse's instructions come from,
 and the setup against a small stand-in for Open WebUI's API.
 Run: python3 -m pytest tests/test_provision_webui.py"""
 import importlib.util
@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "chat" / "provision-webui.py"
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "provision-webui.py"
 POD = "http://127.0.0.1:8000/v1"
 HOME = "http://host.docker.internal:8000/v1"
 MINE = "https://openrouter.ai/api/v1"

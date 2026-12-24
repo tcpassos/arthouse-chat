@@ -135,7 +135,7 @@ presets', `--reasoning-effort low` only works with models whose template accepts
 and the sampling values are Qwen's. Every new model needs testing: its behavior, refusals included, changes
 from one model to the next.
 
-The tested models are in [`presets/`](https://github.com/tcpassos/comfyui-docker/tree/master/chat/presets).
+The tested models are in [`presets/`](https://github.com/tcpassos/arthouse-chat/tree/main/presets).
 comfyforge.app offers them. To set one on the pod, use every variable of its file:
 
 | Preset | VRAM | Conversations at once | Tokens a second |
@@ -179,7 +179,7 @@ seconds of LTX in 3 min 55 s and 5 seconds of Wan at 720p in 15 min 38 s. The cu
 ## The chat on your own computer
 
 To keep the chats on your computer and pay for the pod only while it draws, run
-[`arthouse-chat`](https://github.com/tcpassos/comfyui-docker/tree/master/chat/lite) there:
+[`arthouse-chat`](https://github.com/tcpassos/arthouse-chat/tree/main/lite) there:
 the same chat in a light image, with an LLM you choose. The pod then needs
 `ARTHOUSE_HTTP_TOKEN`, and `CHAT=off` if you do not want its own chat.
 

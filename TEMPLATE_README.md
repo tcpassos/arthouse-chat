@@ -7,7 +7,7 @@ came out different.
 
 Image: `tcpassos/comfyui-cloud-chat:0.24.0`, built on `tcpassos/comfyui-cloud`.
 This page has what you need to start. The rest is in the
-[full guide](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md).
+[full guide](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md).
 
 ## How to use
 
@@ -44,7 +44,7 @@ This page has what you need to start. The rest is in the
 | **Recommended (48 GB)** | A40, RTX A6000, L40, L40S, RTX 6000 Ada, RTX PRO 5000 |
 | Work, but expensive for this | A100 80 GB, H100, RTX PRO 6000 |
 | Not tested | RTX 5090 (32 GB): the default LLM takes ~21 GB, and the rest is left for the images |
-| Not enough for the default LLM and the images | cards with 24 GB or less; the lighter LLM (~14 GB) may fit ([how](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#changing-the-llm)) |
+| Not enough for the default LLM and the images | cards with 24 GB or less; the lighter LLM (~14 GB) may fit ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#changing-the-llm)) |
 | Not supported | V100, RTX 20xx, T4 |
 
 Needs CUDA 13.0 or newer on the host.
@@ -70,8 +70,8 @@ LLM; without one there, the default LLM runs. These are the ones you may want to
 | `CONFIG_URL` | What the pod installs: models, LoRAs, nodes and the chat's LLM. The template installs Anima and the default LLM. **Required** on a new volume |
 | `HF_TOKEN`, `CIVITAI_TOKEN` | For gated downloads and for the chat's Civitai searches. Use secrets |
 | `CIVITAI_ACCOUNT_LEVEL` | `true`: Civitai searches follow the browsing level of the `CIVITAI_TOKEN` account |
-| `LLM_URL` | Only to use an LLM other than the config's: direct link to its GGUF. `none`: no LLM on the pod, and you connect a provider in the chat's settings ([how](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#an-llm-of-your-own)) |
-| `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256`, `LLM_CTX`, `LLM_PARALLEL`, `LLM_EXTRA_ARGS` | They describe the LLM in `LLM_URL`: set them together with it ([how](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#changing-the-llm)) |
+| `LLM_URL` | Only to use an LLM other than the config's: direct link to its GGUF. `none`: no LLM on the pod, and you connect a provider in the chat's settings ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#an-llm-of-your-own)) |
+| `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256`, `LLM_CTX`, `LLM_PARALLEL`, `LLM_EXTRA_ARGS` | They describe the LLM in `LLM_URL`: set them together with it ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#changing-the-llm)) |
 | `COMFYUI_TOKEN` | Another password for ComfyUI, in place of the chat's: at least 20 characters from `A-Z a-z 0-9 _ -`. Use a secret |
 | `COMFYUI_AUTH_MODE` | `off` removes ComfyUI's password: anyone with the address can run code on the pod |
 | `ARTHOUSE_HTTP_TOKEN` | Opens the image tools to Claude Code, Cursor or a chat on your computer, at `https://<pod id>-8080.proxy.runpod.net/mcp`. At least 24 characters; use a secret and keep it like a password |
@@ -81,7 +81,7 @@ LLM; without one there, the default LLM runs. These are the ones you may want to
 
 At [comfyforge.app](https://comfyforge.app), turn on **Chat assistant**, tick the models
 you want, pick the chat's LLM, publish, and put the link in `CONFIG_URL` ([which files to
-pick](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#another-image-model-or-more-than-one)). The link **expires** in 30 days. With
+pick](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#another-image-model-or-more-than-one)). The link **expires** in 30 days. With
 more than one image model, the chat picks by the request and uses the one you name.
 
 You can also ask for a model in the chat: it says how big it is and installs it after you
@@ -89,7 +89,7 @@ confirm.
 
 - **Krea 2:** photos, illustrations and designs, with text in the image.
 - **Wan 2.2:** video from an image, loops and transitions. About 40 GB
-  ([more about video](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#video)).
+  ([more about video](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#video)).
 - **LTX 2.5:** video with sound, from an image or a prompt. About 40 GB. Before the first
   boot, accept the terms at
   [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) with the account of
@@ -113,7 +113,7 @@ comfyforge-boot.log   installation of the ComfyUI models
 ```
 
 To pay less for storage, keep the models on a global volume, with a larger container disk:
-[how](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#cheaper-storage).
+[how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#cheaper-storage).
 
 ## Stopping or terminating
 
@@ -129,7 +129,7 @@ To pay less for storage, keep the models on a global volume, with a larger conta
 | Port 8080 does not open | `/workspace/logs/provision.log` and `open-webui.log`. The port only opens after the chat is set up |
 | The chat answers but does not generate an image | `/workspace/logs/arthouse.log` and `comfyforge-boot.log` (image model missing?) |
 | The LLM does not start | `/workspace/logs/fetch.log` (download or hash) and `llama.log` (VRAM) |
-| The LLM's download stops for lack of space | With a global volume, the container disk is too small. Otherwise, too many models on the volume, or one that still has an earlier LLM: [what to do](https://github.com/tcpassos/comfyui-docker/blob/master/chat/GUIDE.md#upgrading-a-volume-that-has-an-earlier-llm) |
+| The LLM's download stops for lack of space | With a global volume, the container disk is too small. Otherwise, too many models on the volume, or one that still has an earlier LLM: [what to do](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#upgrading-a-volume-that-has-an-earlier-llm) |
 | The pod restarts right at the start | Pod logs: a mistake in the config's `chat` part, `CHAT=off` without `ARTHOUSE_HTTP_TOKEN`, a secret that was not found, a `COMFYUI_TOKEN` that is too short, `CONFIG_URL` missing on a new volume, or the arthouse install failed (`/workspace/logs/install.log`) |
 | ComfyUI asks for a password | Type the chat's (or `COMFYUI_TOKEN`, when set). When the pod generated a token, the ready-made link is in the Logs |
 | ComfyUI says "Too many sign-in attempts" | Wait a minute. A browser already signed in is not affected |

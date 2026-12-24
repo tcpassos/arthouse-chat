@@ -23,7 +23,7 @@ set -uo pipefail
 # Where the models and the data live, before anything is written: sets WORKSPACE (the
 # data) and MODELS_DIR ($WORKSPACE/models links to it when it is elsewhere, such as a
 # Runpod global volume). The base entrypoint sources it again, which changes nothing.
-# shellcheck source=../storage.sh
+# shellcheck source=/dev/null
 source /usr/local/lib/comfy-storage.sh
 LOGS="$WORKSPACE/logs"
 MODELS="$WORKSPACE/models"
@@ -54,7 +54,7 @@ say() { echo -e "\e[35m[stack]\e[0m $*"; }
 
 # ----- The config, and what it says about the chat ------------------------------
 # The base entrypoint sources the first again, which changes nothing.
-# shellcheck source=../config.sh
+# shellcheck source=/dev/null
 source /usr/local/lib/comfy-config.sh || { say "no config to start with. Stopping."; exit 1; }
 # shellcheck source=llm-config.sh
 source /opt/arthouse-stack/llm-config.sh || exit 1

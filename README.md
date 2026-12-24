@@ -1,6 +1,16 @@
-# comfyui-cloud-chat
+# arthouse-chat
 
-`tcpassos/comfyui-cloud` with a chat that draws. Everything the base image does stays
+A chat that draws with ComfyUI: [Open WebUI](https://github.com/open-webui/open-webui)
+with [arthouse](https://github.com/tcpassos/arthouse) set up in it. Two images are built here:
+
+| Image | What it runs | Where |
+|---|---|---|
+| `tcpassos/comfyui-cloud-chat` | the chat, its LLM, arthouse and ComfyUI | a cloud GPU: this page |
+| `tcpassos/arthouse-chat` | only the chat, with ComfyUI and arthouse on a pod | your own computer: [`lite/`](lite/README.md) |
+
+## comfyui-cloud-chat
+
+[`tcpassos/comfyui-cloud`](https://github.com/tcpassos/comfyui-docker) with a chat that draws. Everything the base image does stays
 as it is: ComfyUI on port 8188, the config that says what ComfyUI installs, the
 tokens, SSH. This image adds a chat on port 8080: **Open WebUI** talks to a vision LLM
 served by **llama-server**, which draws on that same ComfyUI.
@@ -40,7 +50,7 @@ means empty: Runpod drops an override with an empty value, so `none` is how a po
 value that its template or its config sets.
 
 The variables of the base image mean the same here: `CONFIG_URL` (**required on a new
-volume**), `HF_TOKEN`, `CIVITAI_TOKEN`, `PUBLIC_KEY`. See the [base README](../README.md).
+volume**), `HF_TOKEN`, `CIVITAI_TOKEN`, `PUBLIC_KEY`. See the [base README](https://github.com/tcpassos/comfyui-docker#readme).
 
 ## Which LLM runs
 
@@ -274,18 +284,18 @@ and being restarted.
 ## Build
 
 ```bash
-docker build -f chat/Dockerfile -t tcpassos/comfyui-cloud-chat:<version> chat
+docker build -t tcpassos/comfyui-cloud-chat:<version> .
 ```
 
 It is built on a fixed version of the base image, the default of `BASE_IMAGE` in the
 Dockerfile, and uses only what the base promises to
-[images built on top of it](../README.md#building-an-image-on-top-of-this-one). A new base
+[images built on top of it](https://github.com/tcpassos/comfyui-docker#building-an-image-on-top-of-this-one). A new base
 is published first, then its version goes in that line. To try a base that is not
 published yet:
 
 ```bash
-docker build -t comfyui-cloud:dev .                        # from the repo root
-docker build -f chat/Dockerfile --build-arg BASE_IMAGE=comfyui-cloud:dev -t comfyui-cloud-chat:dev chat
+docker build -t comfyui-cloud:dev https://github.com/tcpassos/comfyui-docker.git
+docker build --build-arg BASE_IMAGE=comfyui-cloud:dev -t comfyui-cloud-chat:dev .
 ```
 
 Run it outside Runpod with a config:
@@ -307,7 +317,10 @@ older version cannot open it afterwards. Going from 0.13.5 to 0.14.0 kept the ac
 the settings this image makes and the conversations; to be able to go back, copy
 `/workspace/open-webui` first.
 
-Versions up to 0.3.1 were published as `tcpassos/easel-stack`.
+Versions up to 0.3.1 were published as `tcpassos/easel-stack`. Up to 0.24.0 this code was
+in the `chat/` folder of [comfyui-docker](https://github.com/tcpassos/comfyui-docker), and its history came along.
+
+Tests: `python3 -m pytest tests` (Linux, with `bash` and `jq`).
 
 ## Run on Runpod
 
@@ -334,7 +347,7 @@ shows that it is not ready.
 
 ### ComfyUI's token
 
-ComfyUI's port asks for a token, as in the base image ([Access](../README.md#access-the-comfyui-token)).
+ComfyUI's port asks for a token, as in the base image ([Access](https://github.com/tcpassos/comfyui-docker#access-the-comfyui-token)).
 **One password for the pod**: when the template sets `WEBUI_ADMIN_PASSWORD` (any
 characters, up to 3,000 bytes) and neither `COMFYUI_TOKEN` nor `OPEN_BUTTON_TOKEN`, ComfyUI's
 sign-in page takes the chat's password. `COMFYUI_LOGIN_PASSWORD` gives that page another one. The chat's admin can already run code on the pod (Open
@@ -449,4 +462,4 @@ container disk of the LLM (~30 GB with the default preset) plus the models plus 
 largest model plus about 35 GB; without room for the LLM, the chat does not start and the
 waiting page says so. A model not copied yet still loads from the
 global volume, a few minutes slower for a video model. See
-[Storage](../README.md#storage-models-and-data) in the base README.
+[Storage](https://github.com/tcpassos/comfyui-docker#storage-models-and-data) in the base README.

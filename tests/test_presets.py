@@ -7,7 +7,7 @@ import re
 import unittest
 from pathlib import Path
 
-PRESETS = Path(__file__).resolve().parent.parent / "chat" / "presets"
+PRESETS = Path(__file__).resolve().parent.parent / "presets"
 
 #: Earlier defaults that comfyforge no longer offers, kept for pods that still run them.
 RETIRED = ["huihui-qwen3.8-27b-abliterated.env"]
