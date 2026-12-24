@@ -1,7 +1,8 @@
 #!/bin/bash
 # =============================================================================
 #  arthouse-chat entrypoint: Open WebUI, its setup, and the Danbooru and Civitai
-#  searches. arthouse is on a pod (ARTHOUSE_MCP_URL) and the LLM is at LLM_BASE_URL.
+#  searches. arthouse is on a pod, or in the container beside this one that is named
+#  arthouse (ARTHOUSE_MCP_URL), and the LLM is at LLM_BASE_URL.
 #  What must last is in /data/open-webui, laid out as on the pod's volume.
 # =============================================================================
 set -uo pipefail
@@ -15,12 +16,13 @@ for var in ARTHOUSE_MCP_URL ARTHOUSE_HTTP_TOKEN LLM_BASE_URL LLM_API_KEY LLM_ALI
     export "$var=$(trim "${!var:-}")"
 done
 [[ -n "$ARTHOUSE_MCP_URL" ]] || stop "ARTHOUSE_MCP_URL is not set: the pod's address, https://<pod id>-8080.proxy.runpod.net/mcp"
-[[ -n "$ARTHOUSE_HTTP_TOKEN" ]] || stop "ARTHOUSE_HTTP_TOKEN is not set: the same token the pod has"
+[[ -n "$ARTHOUSE_HTTP_TOKEN" ]] || stop "ARTHOUSE_HTTP_TOKEN is not set: the same token arthouse has"
+(( ${#ARTHOUSE_HTTP_TOKEN} >= 24 )) || stop "ARTHOUSE_HTTP_TOKEN is too short: arthouse asks for 24 characters or more"
 [[ -n "$LLM_BASE_URL" ]] || stop "LLM_BASE_URL is not set: where the LLM answers, ending in /v1 (see .env.example)"
-# The token runs code on the pod: over plain http it only goes to this computer.
+# The token runs code where arthouse is: over plain http it only goes to this computer.
 [[ "$ARTHOUSE_MCP_URL" =~ ^https://[^[:space:]]+$ \
-   || "$ARTHOUSE_MCP_URL" =~ ^http://host\.docker\.internal(:[0-9]+)?/ ]] \
-    || stop "ARTHOUSE_MCP_URL must start with https:// (http:// only for host.docker.internal, this computer)"
+   || "$ARTHOUSE_MCP_URL" =~ ^http://(host\.docker\.internal|arthouse)(:[0-9]+)?/ ]] \
+    || stop "ARTHOUSE_MCP_URL must start with https:// (http:// only on this computer: host.docker.internal, or the container named arthouse)"
 [[ "$LLM_BASE_URL" =~ ^https?://[^[:space:]]+$ ]] || stop "LLM_BASE_URL must start with http:// or https://"
 [[ ! "$LLM_BASE_URL" =~ ^https?://(localhost|127\.0\.0\.1)([:/]|$) ]] \
     || stop "LLM_BASE_URL: from inside the container this computer is host.docker.internal, not localhost"

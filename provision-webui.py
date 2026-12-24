@@ -16,8 +16,9 @@
   its context, with a summary within a length.
 
 It runs in two places: on the pod, beside arthouse, and in the light chat image (lite/),
-on a computer of the user's, with arthouse on a pod. There ARTHOUSE_SKILLS_FROM=mcp has
-it read arthouse's instructions over MCP, and wait for a pod that is off.
+on a computer of the user's, with arthouse on a pod or in a container beside it. There
+ARTHOUSE_SKILLS_FROM=mcp has it read arthouse's instructions over MCP, and wait for an
+arthouse that is off.
 
 What this script owns it rewrites on every boot. What the user set in Open WebUI is
 kept: an integration switched on or off (External Tools), tool servers and skills of
@@ -493,10 +494,10 @@ def skills_from_mcp() -> list[str]:
     except BaseException as exc:   # the SDK raises groups of whatever went wrong inside
         if isinstance(exc, (KeyboardInterrupt, SystemExit)):
             raise
-        raise NoSkills("arthouse does not answer at ARTHOUSE_MCP_URL: start the pod, and "
-                       "check the address and ARTHOUSE_HTTP_TOKEN") from exc
+        raise NoSkills("arthouse does not answer at ARTHOUSE_MCP_URL: start it (or its "
+                       "pod), and check the address and ARTHOUSE_HTTP_TOKEN") from exc
     if not texts:
-        raise NoSkills("the arthouse on the pod is too old to give them: start the pod with "
+        raise NoSkills("this arthouse is too old to give them: start it (or its pod) with "
                        "a newer image")
     return texts
 
@@ -506,7 +507,7 @@ def load_skills() -> list[str]:
 
 
 def chat_rules() -> str:
-    return CHAT_RULES + (NO_ATTACHMENTS_RULE if SKILLS_FROM == "mcp" else "")
+    return CHAT_RULES + (NO_ATTACHMENTS_RULE if SKILLS_FROM == "mcp" and not SHARES_ATTACHMENTS else "")
 
 
 def instructions(skills: list[str]) -> str:

@@ -1,7 +1,8 @@
 # arthouse-chat
 
 The chat of [comfyui-cloud-chat](../README.md) on its own, for a computer without a big
-GPU: Open WebUI runs on your computer, and a pod does the drawing.
+GPU: Open WebUI runs on your computer, and a pod does the drawing. When your own ComfyUI
+draws, use [`local/`](../local/README.md) instead.
 
 ```
 your computer                                         pod (comfyui-cloud-chat, CHAT=off)

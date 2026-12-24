@@ -1,0 +1,50 @@
+# The chat and arthouse on this computer, beside its own ComfyUI. Copy .env.example to
+# .env, fill it in, then:
+#   docker compose up -d
+# and open http://localhost:3000
+name: arthouse-chat
+services:
+  chat:
+    image: tcpassos/arthouse-chat:${ARTHOUSE_CHAT_VERSION:-latest}
+    # Only this computer can open it.
+    ports: ["127.0.0.1:${CHAT_PORT:-3000}:8080"]
+    # raw: values are taken as written ($ and quotes included).
+    env_file: [{path: .env, format: raw}]
+    environment:
+      ARTHOUSE_MCP_URL: http://arthouse:8765/mcp
+      ARTHOUSE_HTTP_TOKEN: ${ARTHOUSE_HTTP_TOKEN:?make one up in .env}
+      # arthouse opens the pictures attached in the chat, with the session of who asks.
+      ARTHOUSE_SHARES_ATTACHMENTS: "1"
+    # The chats, users and settings. The same volume as the chat of ../lite.
+    volumes: ["data:/data"]
+    # How a container reaches a program on this computer.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
+  arthouse:
+    image: tcpassos/arthouse:${ARTHOUSE_CHAT_VERSION:-latest}
+    # The browser opens the pictures and arthouse's pages here.
+    ports: ["127.0.0.1:${ARTHOUSE_PORT:-8765}:8765"]
+    # Only what it uses: not the LLM's key, nor the chat's password.
+    environment:
+      ARTHOUSE_HTTP_TOKEN: ${ARTHOUSE_HTTP_TOKEN:?make one up in .env}
+      ARTHOUSE_PUBLIC_URL: http://localhost:${ARTHOUSE_PORT:-8765}
+      ARTHOUSE_COMFYUI_URL: ${COMFYUI_URL:-http://host.docker.internal:8188}
+      ARTHOUSE_OPENWEBUI_URL: http://chat:8080
+      # Set only with a folder in COMFYUI_MODELS.
+      ARTHOUSE_COMFYUI_MODELS_DIR: ${COMFYUI_MODELS:+/comfyui/models}
+      CIVITAI_TOKEN: ${CIVITAI_TOKEN:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - arthouse:/data
+      # Without COMFYUI_MODELS, an empty volume that nothing reads.
+      - ${COMFYUI_MODELS:-no-models}:/comfyui/models
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
+volumes:
+  data:
+    name: arthouse-chat
+  arthouse:
+    name: arthouse-data
+  no-models:

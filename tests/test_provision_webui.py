@@ -85,6 +85,9 @@ def test_arthouse_auth(monkeypatch):
 
 def test_the_rules_say_when_attachments_do_not_reach_arthouse(monkeypatch):
     assert "ask_for_image" in load(monkeypatch, ARTHOUSE_SKILLS_FROM="mcp").chat_rules()
+    # In a container beside the chat, they do.
+    assert "ask_for_image" not in load(monkeypatch, ARTHOUSE_SKILLS_FROM="mcp",
+                                       ARTHOUSE_SHARES_ATTACHMENTS="1").chat_rules()
     # On a pod, also with an arthouse from before attachments, which has no such tool.
     assert "ask_for_image" not in load(monkeypatch).chat_rules()
 
