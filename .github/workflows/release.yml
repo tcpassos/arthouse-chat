@@ -1,0 +1,29 @@
+# A tag makes a draft release with the files for the chat on one's own computer. Publish the
+# draft once the images are on Docker Hub: from then on they are at
+# https://github.com/tcpassos/arthouse-chat/releases/latest/download/arthouse-chat.zip
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Everything is of this release
+        run: |
+          test "$(grep -cF "ARTHOUSE_CHAT_VERSION:-${TAG#v}}" lite/compose.yaml)" = 2
+          grep -qE "ARTHOUSE_REF=$TAG( |$)" Dockerfile
+          grep -qE "ARTHOUSE_REF=$TAG( |$)" lite/Dockerfile
+      - name: Draft with the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir arthouse-chat
+          cp lite/compose.yaml lite/.env.example LICENSE arthouse-chat/
+          zip -r arthouse-chat.zip arthouse-chat
+          gh release create "$TAG" arthouse-chat.zip --draft --verify-tag --title "$TAG" --generate-notes
