@@ -1,41 +1,137 @@
 # arthouse-chat
 
-The chat of [comfyui-cloud-chat](../README.md) on its own, for a computer without a big
-GPU: Open WebUI runs on your computer, and a pod does the drawing. When your own ComfyUI
-draws, use [`local/`](../local/README.md) instead.
+The chat of [comfyui-cloud-chat](../README.md) on your own computer. The parts it works
+with may each be somewhere else:
+
+| Part | Where it may run | What says so in `.env` |
+|---|---|---|
+| The chat (Open WebUI) | this computer, `localhost:3000` | |
+| arthouse, which runs ComfyUI for it | this computer, or a pod | `COMPOSE_PROFILES` |
+| ComfyUI | this computer, another computer, or a pod | `COMFYUI_URL`, or `ARTHOUSE_MCP_URL` |
+| The LLM | this computer, another computer, or a provider | `LLM_BASE_URL` |
 
 ```
-your computer                                         pod (comfyui-cloud-chat, CHAT=off)
-browser ── localhost:3000 ── Open WebUI ──MCP, token──> :8080/mcp  arthouse ──> ComfyUI
-                               ├─ mcp-danbooru, Civitai search (in the same container)
-                               └─ LLM_BASE_URL ──> an LLM on this computer, or an API
+arthouse here      chat ──> arthouse ──> ComfyUI: here, on another computer, or on a pod
+arthouse on a pod  chat ──MCP, token──>  arthouse ──> ComfyUI, both on the pod
+in both            chat ──> the LLM: here, on another computer, or a provider
 ```
 
-The image has no CUDA, no ComfyUI and no LLM. It is the same Open WebUI as on the pod,
-with the same patches and arthouse already set up. Chats stay on your
-computer and open with the pod off; only drawing needs the pod.
+It is the same Open WebUI as on the pod, with the same patches and arthouse already set
+up. Neither image has CUDA, ComfyUI or an LLM. The chats stay on your computer and open
+with ComfyUI or the pod off: they are only needed to draw. Nothing here answers other
+computers.
 
 ## Start
 
-1. **The pod.** Deploy comfyui-cloud-chat with `CHAT=off` (comfyforge.app writes it in the
-   config when you choose your own app) and `ARTHOUSE_HTTP_TOKEN` from a Runpod secret ([how](../README.md#arthouse-for-a-client-outside-the-pod)). Its arthouse
-   must be the one of this release or newer.
-2. **Docker.** Install [Docker Desktop](https://docs.docker.com/desktop/) (with Docker
-   Compose 2.30 or newer). Put
-   `compose.yaml` and `.env.example` of this folder in a folder of yours, copy
-   `.env.example` to `.env`, and fill in the pod's address, the token and the LLM.
-3. `docker compose up -d`, then open <http://localhost:3000>. The login is
+1. **Docker.** Install [Docker Desktop](https://docs.docker.com/desktop/), or Docker
+   Engine on Linux.
+2. **The files.** Download
+   [arthouse-chat.zip](https://github.com/tcpassos/arthouse-chat/releases/latest/download/arthouse-chat.zip)
+   and extract it (there from release 0.25.0 on). In its folder, copy `.env.example` to
+   `.env`.
+3. **Fill in `.env`** with a text editor: where ComfyUI is (below) and [the LLM](#the-llm).
+4. **Start it.** Open a terminal in that folder (on Windows 11, right-click it and choose
+   Open in Terminal), run `docker compose up -d`, and open <http://localhost:3000>. The
+   first start downloads the images and takes a few minutes. The login is
    `admin@arthouse.local` with your `WEBUI_ADMIN_PASSWORD`, or the one in
    `docker compose exec chat cat /data/open-webui/admin-credentials.txt`.
+
+From then on it starts with Docker. After a change to `.env`, run `docker compose up -d`
+again.
+
+### ComfyUI on this computer
+
+Keep `COMPOSE_PROFILES=arthouse`, make up an `ARTHOUSE_HTTP_TOKEN` and, if the chat may
+install models, fill in `COMFYUI_MODELS`. ComfyUI stays outside Docker, as you installed
+it, and has to be open when you draw.
+
+- **Models.** With `COMFYUI_MODELS`, the chat installs models and LoRAs into ComfyUI's
+  folder, after you agree to each. Without it, it draws with the ones you have. When the
+  chat mentions `ARTHOUSE_COMFYUI_MODELS_DIR`, `COMFYUI_MODELS` is what to fill in.
+- **Models from the start.** `ARTHOUSE_PACKAGES=anima,wan22` has the model files of those
+  packages downloaded when the chat starts, one package after another, without asking
+  again; `krea2:turbo_nvfp4` picks a variant. [Custom build](https://comfyforge.app/build#chat=here)
+  lets you tick them and writes the line. ComfyUI has to be open for it to begin, files
+  already there stay as they are, and `docker compose logs arthouse` or the chat ("what is
+  installing?") say how it goes. A file you delete comes back at the next start while its
+  package is named.
+- **Your own checkpoint.** `+model=<file>` after a package uses your file in place of the
+  package's model, which is then not downloaded: `anima+model=mine.safetensors` for one
+  already in ComfyUI's folder (`anima+model=styles/mine.safetensors` in a subfolder), or
+  `anima+model=mine.safetensors@https://civitai.com/api/download/models/123` to download it
+  under that name from Civitai or Hugging Face. Wan 2.2 takes a pair, `+model_high=...` and
+  `+model_low=...`, or one `+checkpoint=...`. Custom build writes these too, with the
+  characters a list cannot hold encoded (a comma is `%2C`, a space `%20`, a `+` `%2B`). With
+  ComfyUI on another computer, name a file that is there, without a link. A file you choose
+  in the chat later stays until this line changes. When the file cannot be had, the chat
+  says why and the package's own model is not downloaded in its place.
+  To replace a file downloaded this way, give the new link another name.
+- **Custom nodes** are always installed in ComfyUI itself, as the page of each one says:
+  the chat tells which one is missing when a feature needs it.
+- **Linux.** ComfyUI also has to listen on Docker's own address, which other computers do
+  not reach: start it with `--listen 127.0.0.1,172.17.0.1` (`ip addr show docker0` says
+  the address on yours). A firewall may have to let Docker's networks reach port 8188.
+  With `COMFYUI_MODELS`, user id 1000, which arthouse runs as, must be able to write in
+  that folder.
+
+### ComfyUI on another computer
+
+As above, with `COMFYUI_URL=http://<its IP address>:8188`, and `COMFYUI_MODELS` empty: that
+folder is only for a ComfyUI on this computer, and models are installed on the other one.
+
+On the other computer, start ComfyUI with `--listen` and let port 8188 through its
+firewall. ComfyUI has no password, and whoever reaches it can use it: do this only on a
+network you trust. Use the IP address, since containers do not find names such as
+`my-pc.local`, and keep it fixed in the router if it changes.
+
+### A pod with only ComfyUI
+
+Keep `COMPOSE_PROFILES=arthouse` and make up an `ARTHOUSE_HTTP_TOKEN`. Then
+`COMFYUI_URL=https://<pod id>-8188.proxy.runpod.net` and `COMFYUI_AUTH=Bearer <the pod's
+token>`: its `COMFYUI_TOKEN`, or the one in the pod's log, in the line `ComfyUI: open
+...?token=...`. Leave `COMFYUI_MODELS` empty. The pictures are kept here, also after the pod
+is gone, and a picture attached in the chat can be edited. The chat cannot install models on
+that pod: for that, use the next option. `COMFYUI_AUTH` is only sent over https.
+
+### A pod with ComfyUI and arthouse
+
+1. Deploy comfyui-cloud-chat with `CHAT=off` (comfyforge.app writes it in the config when
+   you choose your own app) and `ARTHOUSE_HTTP_TOKEN` from a Runpod secret
+   ([how](../README.md#arthouse-for-a-client-outside-the-pod)). Its arthouse must be the
+   one of this release or newer.
+2. In `.env`, leave `COMPOSE_PROFILES` empty, and fill in the pod's address in
+   `ARTHOUSE_MCP_URL` and its token.
 
 A new pod has a new address: change `ARTHOUSE_MCP_URL` and run `docker compose up -d`
 again. Pictures in older chats are links to the pod they were made on, and open only
 while that pod is on.
 
-With the pod off, the chat still opens. On a first start arthouse's
-instructions are then missing, and its skill in Workspace > Skills says so; they are asked
-for once a minute and arrive by themselves when the pod answers. Afterwards they are read again each time
-the container starts, so restart it after updating the pod.
+With the pod off on the first start, arthouse's instructions are missing, and its skill in
+Workspace > Skills says so; they are asked for once a minute and arrive by themselves when
+the pod answers. Afterwards they are read again each time the container starts, so restart
+it after updating the pod.
+
+arthouse, on the pod, cannot open a picture attached in the chat, though the LLM sees it.
+To edit one, ask for it: the chat shows arthouse's page for choosing a picture, and the
+browser sends the file straight to the pod.
+
+### Changing it later
+
+To move arthouse, run `docker compose down` **before** changing `COMPOSE_PROFILES`, then
+`docker compose up -d`. The chats stay. For the rest, change `.env` and run
+`docker compose up -d`. A ComfyUI address you asked the chat to connect to is remembered and
+comes before `COMFYUI_URL`: ask it to connect to the new one.
+
+## Updating
+
+**From 0.24.0 or older:** `.env` is now read by Docker Compose, which gives quotes, `$` and a
+`#` after a space their own meaning. If your password has one of them, change it in the chat
+first, and then in `.env`.
+
+Download the zip again and replace `compose.yaml` with the new one, keeping your `.env`.
+Then run `docker compose up -d`, which downloads the new images. Open WebUI's database
+does not go back to an older version. Settings that are new are in the new
+`.env.example`, and all have a default.
 
 ## The LLM
 
@@ -49,13 +145,14 @@ Connections, and switch between them in any conversation: all of them have artho
 |---|---|---|
 | An API | the provider's address, ending in `/v1` | `LLM_ALIAS` is the model's name there. The instructions and tools (about 20,000 tokens) go with every call: a provider with prompt caching costs much less, and so does a smaller `LLM_CTX` |
 | A serverless endpoint of yours | the endpoint's address, ending in `/v1` | Paid while it runs; the first reply after a pause waits for it to start |
-| This computer | `http://host.docker.internal:8000/v1` | Free, but it needs the computer's memory almost to itself (below) |
+| Another computer | `http://<its IP address>:<port>/v1` | The server there has to listen on the network, with a key, on a network you trust: the conversation and the key cross it unencrypted |
+| This computer | `http://host.docker.internal:8000/v1`, with its port | Free, but it needs the computer's memory almost to itself (below) |
 
 ### On this computer (Windows)
 
-`llama-server.bat` starts [llama.cpp](https://github.com/ggml-org/llama.cpp/releases)
+[`llama-server.bat`](llama-server.bat), to put beside your `.env`, starts [llama.cpp](https://github.com/ggml-org/llama.cpp/releases)
 (v1.2.0, build b13368 or newer, the CUDA zip and its `cudart` zip in one folder) with the settings below. It reads
-the same `.env`, where you set the folder of llama.cpp and the model's files. Set
+that `.env`, where you set the folder of llama.cpp and the model's files. Set
 `LLM_API_KEY` too: without a key, a web page open in your browser could use the LLM.
 
 The model is the pod's default,
@@ -84,30 +181,39 @@ on an RTX 3070 8 GB limited to 100 W, with a Ryzen 5 9600X and 32 GB of DDR5-480
   conversation (47,000 tokens) with a browser open ran short of memory even without
   Docker. ComfyUI does not fit beside it.
 
-If the computer becomes slow, use an API or a serverless endpoint instead.
-
-## Pictures you attach
-
-The LLM sees a picture attached in the chat, but arthouse, on the pod, cannot open it. To
-edit one, ask for it: the chat shows arthouse's page for choosing a picture, and the
-browser sends the file straight to the pod.
+If the computer becomes slow, use an API or a serverless endpoint instead. An LLM here also
+shares the graphics card with your ComfyUI: with less than 24 GB of
+VRAM and ComfyUI here too, an API is the easier choice. On Linux, the LLM too has to listen on
+Docker's address.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ARTHOUSE_MCP_URL` | none, **required** | `https://<pod id>-8080.proxy.runpod.net/mcp` |
-| `ARTHOUSE_HTTP_TOKEN` | none, **required** | The pod's token |
+| `COMPOSE_PROFILES` | none (`arthouse` in `.env.example`) | `arthouse`: it runs here, beside the chat. Empty: it is on a pod |
+| `ARTHOUSE_HTTP_TOKEN` | none, **required** | With arthouse here, one you make up, of 24 or more letters and digits: pictures in older chats stop opening when it changes. With arthouse on a pod, the pod's |
+| `ARTHOUSE_MCP_URL` | none | Only with arthouse on a pod, and then **required**: `https://<pod id>-8080.proxy.runpod.net/mcp` |
+| `COMFYUI_URL` | `http://host.docker.internal:8188` | Only with arthouse here: ComfyUI, as the containers see it. An address you had the chat connect to is remembered and comes first |
+| `COMFYUI_AUTH` | none | Only with arthouse here, for a ComfyUI over https that asks for a token: `Bearer <token>` |
+| `COMFYUI_MODELS` | none | Only with ComfyUI on this computer: the full path of its `models` folder, which must exist, for installing models |
+| `ARTHOUSE_PACKAGES` | none | Packages whose missing model files are downloaded to `COMFYUI_MODELS` at start, such as `anima,krea2:turbo_nvfp4`, each with your own checkpoint if you like: `anima+model=mine.safetensors` |
 | `LLM_BASE_URL` | none, **required** | Where the LLM answers |
 | `LLM_API_KEY` | none | Its key |
 | `LLM_ALIAS` | `arthouse-llm` | The model's name there |
 | `LLM_CTX` | `98304` | Context of a conversation with this LLM; older messages are summarised near its end |
 | `WEBUI_ADMIN_PASSWORD`, `WEBUI_ADMIN_EMAIL` | generated, `admin@arthouse.local` | The login. The password sets the admin's on the first start, and the setup signs in with it on every start: after changing it in the chat, change it here too, or changes to this file stop reaching the chat (the log says so) |
-| `CHAT_PORT` | `3000` | The chat's port on this computer |
+| `CHAT_PORT`, `ARTHOUSE_PORT` | `3000`, `8765` | The ports on this computer. Pictures in older chats stop opening when `ARTHOUSE_PORT` changes |
 | `CIVITAI_TOKEN`, `HF_TOKEN`, `CIVITAI_ACCOUNT_LEVEL` | none, none, `false` | As on the pod |
 
-**Security.** `.env` holds a token that runs code on the pod: keep it out of git and of
-synced folders such as OneDrive. The chat's port only answers this computer.
+Write the values without quotes, `$` or ` #`. A variable of the same name set on your computer,
+such as `HF_TOKEN`, wins over `.env`. The file may also be elsewhere, or have another name:
+`docker compose --env-file <file> up -d`, with the same option in every other command.
+
+The chats are in the volume `arthouse-chat`, and the pictures made here in `arthouse-data`.
+`docker compose down` keeps both; `docker compose down -v` deletes them.
+
+**Security.** `.env` holds your keys and a token that runs code where arthouse is: keep it
+out of git and of synced folders such as OneDrive. The ports only answer this computer.
 
 ## Moving the chats of a pod here
 

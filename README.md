@@ -6,7 +6,7 @@ with [arthouse](https://github.com/tcpassos/arthouse) set up in it. Two images a
 | Image | What it runs | Where |
 |---|---|---|
 | `tcpassos/comfyui-cloud-chat` | the chat, its LLM, arthouse and ComfyUI | a cloud GPU: this page |
-| `tcpassos/arthouse-chat` | only the chat | your own computer: with ComfyUI and arthouse on a pod, [`lite/`](lite/README.md); with your own ComfyUI, [`local/`](local/README.md) |
+| `tcpassos/arthouse-chat` | only the chat | your own computer, with your ComfyUI or a pod doing the drawing: [`lite/`](lite/README.md) |
 
 ## comfyui-cloud-chat
 

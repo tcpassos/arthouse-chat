@@ -15,7 +15,9 @@ for var in ARTHOUSE_MCP_URL ARTHOUSE_HTTP_TOKEN LLM_BASE_URL LLM_API_KEY LLM_ALI
            WEBUI_ADMIN_EMAIL WEBUI_ADMIN_PASSWORD CIVITAI_TOKEN HF_TOKEN CHAT_PORT; do
     export "$var=$(trim "${!var:-}")"
 done
-[[ -n "$ARTHOUSE_MCP_URL" ]] || stop "ARTHOUSE_MCP_URL is not set: the pod's address, https://<pod id>-8080.proxy.runpod.net/mcp"
+# Beside this container (compose.yaml), or on a pod.
+[[ ",${COMPOSE_PROFILES:-}," == *,arthouse,* ]] && export ARTHOUSE_MCP_URL=http://arthouse:8765/mcp
+[[ -n "$ARTHOUSE_MCP_URL" ]] || stop "ARTHOUSE_MCP_URL is not set: the pod's address, https://<pod id>-8080.proxy.runpod.net/mcp. To run arthouse here, beside the chat, set COMPOSE_PROFILES=arthouse instead"
 [[ -n "$ARTHOUSE_HTTP_TOKEN" ]] || stop "ARTHOUSE_HTTP_TOKEN is not set: the same token arthouse has"
 (( ${#ARTHOUSE_HTTP_TOKEN} >= 24 )) || stop "ARTHOUSE_HTTP_TOKEN is too short: arthouse asks for 24 characters or more"
 [[ -n "$LLM_BASE_URL" ]] || stop "LLM_BASE_URL is not set: where the LLM answers, ending in /v1 (see .env.example)"
@@ -23,6 +25,10 @@ done
 [[ "$ARTHOUSE_MCP_URL" =~ ^https://[^[:space:]]+$ \
    || "$ARTHOUSE_MCP_URL" =~ ^http://(host\.docker\.internal|arthouse)(:[0-9]+)?/ ]] \
     || stop "ARTHOUSE_MCP_URL must start with https:// (http:// only on this computer: host.docker.internal, or the container named arthouse)"
+# An arthouse beside this container opens the pictures attached in the chat, with the
+# session of who asks. One on a pod cannot reach this Open WebUI, and gets no session.
+export ARTHOUSE_SHARES_ATTACHMENTS=
+[[ "$ARTHOUSE_MCP_URL" == http://arthouse[:/]* ]] && ARTHOUSE_SHARES_ATTACHMENTS=1
 [[ "$LLM_BASE_URL" =~ ^https?://[^[:space:]]+$ ]] || stop "LLM_BASE_URL must start with http:// or https://"
 [[ ! "$LLM_BASE_URL" =~ ^https?://(localhost|127\.0\.0\.1)([:/]|$) ]] \
     || stop "LLM_BASE_URL: from inside the container this computer is host.docker.internal, not localhost"

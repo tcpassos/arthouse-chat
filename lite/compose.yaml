@@ -1,20 +1,66 @@
-# The chat on this computer. Copy .env.example to .env, fill it in, then:
+# The chat on this computer. ComfyUI and the LLM may be here, on another computer or in the
+# cloud. Copy .env.example to .env, fill it in, then, in this folder:
 #   docker compose up -d
 # and open http://localhost:3000
+# Guide: https://github.com/tcpassos/arthouse-chat/tree/main/lite
 name: arthouse-chat
 services:
   chat:
-    image: tcpassos/arthouse-chat:${ARTHOUSE_CHAT_VERSION:-latest}
+    image: tcpassos/arthouse-chat:${ARTHOUSE_CHAT_VERSION:-0.25.0}
     # Only this computer can open it.
     ports: ["127.0.0.1:${CHAT_PORT:-3000}:8080"]
-    # raw: values are taken as written ($ and quotes included), as llama-server.bat does.
-    env_file: [{path: .env, format: raw}]
+    # Every value comes from here, so .env may have another name or folder (--env-file).
+    environment:
+      # arthouse: the chat uses the one below, and not ARTHOUSE_MCP_URL.
+      COMPOSE_PROFILES: ${COMPOSE_PROFILES:-}
+      ARTHOUSE_MCP_URL: ${ARTHOUSE_MCP_URL:-}
+      ARTHOUSE_HTTP_TOKEN: ${ARTHOUSE_HTTP_TOKEN:?fill it in, in .env}
+      LLM_BASE_URL: ${LLM_BASE_URL:?fill it in, in .env}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_ALIAS: ${LLM_ALIAS:-}
+      LLM_CTX: ${LLM_CTX:-}
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-}
+      CHAT_PORT: ${CHAT_PORT:-3000}
+      CIVITAI_TOKEN: ${CIVITAI_TOKEN:-}
+      CIVITAI_ACCOUNT_LEVEL: ${CIVITAI_ACCOUNT_LEVEL:-false}
+      HF_TOKEN: ${HF_TOKEN:-}
     # The chats, users and settings. A named volume: SQLite is slow, and may lock, on a
     # Windows folder.
     volumes: ["data:/data"]
-    # How the container reaches an LLM on this computer (LLM_BASE_URL).
+    # How a container reaches a program on this computer.
     extra_hosts: ["host.docker.internal:host-gateway"]
     restart: unless-stopped
+
+  # Only with COMPOSE_PROFILES=arthouse. Without it, arthouse is on the pod.
+  arthouse:
+    profiles: [arthouse]
+    image: tcpassos/arthouse:${ARTHOUSE_CHAT_VERSION:-0.25.0}
+    # The browser opens the pictures and arthouse's pages here.
+    ports: ["127.0.0.1:${ARTHOUSE_PORT:-8765}:8765"]
+    # Only what it uses: not the LLM's key, nor the chat's password.
+    environment:
+      ARTHOUSE_HTTP_TOKEN: ${ARTHOUSE_HTTP_TOKEN:?fill it in, in .env}
+      ARTHOUSE_PUBLIC_URL: http://localhost:${ARTHOUSE_PORT:-8765}
+      ARTHOUSE_COMFYUI_URL: ${COMFYUI_URL:-http://host.docker.internal:8188}
+      ARTHOUSE_COMFYUI_AUTH: ${COMFYUI_AUTH:-}
+      ARTHOUSE_OPENWEBUI_URL: http://chat:8080
+      # Set only with a folder in COMFYUI_MODELS.
+      ARTHOUSE_COMFYUI_MODELS_DIR: ${COMFYUI_MODELS:+/comfyui/models}
+      # Their missing model files are downloaded there when arthouse starts.
+      ARTHOUSE_PACKAGES: ${ARTHOUSE_PACKAGES:-}
+      CIVITAI_TOKEN: ${CIVITAI_TOKEN:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - arthouse:/data
+      # Without COMFYUI_MODELS, an empty volume that nothing reads.
+      - ${COMFYUI_MODELS:-no-models}:/comfyui/models
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
 volumes:
   data:
     name: arthouse-chat
+  arthouse:
+    name: arthouse-data
+  no-models:
