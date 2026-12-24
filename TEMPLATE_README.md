@@ -5,7 +5,7 @@ before, on port 8188. The chat is on port 8080: you describe the scene in plain 
 LLM writes the prompt, renders the image in ComfyUI, checks the preview and fixes what
 came out different.
 
-Image: `tcpassos/comfyui-cloud-chat:0.24.0`, built on `tcpassos/comfyui-cloud`.
+Image: `tcpassos/comfyui-cloud-chat:0.25.0`, built on `tcpassos/comfyui-cloud`.
 This page has what you need to start. The rest is in the
 [full guide](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md).
 
@@ -32,6 +32,9 @@ This page has what you need to start. The rest is in the
 - Variations side by side, or a numbered sheet of images of the same character.
 - A new image that follows the pose or the depth of an earlier one or, with Anima, its
   line art or a sketch you draw in the chat.
+- A person in another pose: you move a 3D mannequin in the chat, and the picture follows.
+- Characters, places and things kept by name and used again, each character with a voice of
+  its own if you like.
 - A look that came out well, kept by name and used again in other images.
 - Another version of a model, from its Civitai or Hugging Face link, in the place of the
   one the pod came with.
@@ -96,7 +99,9 @@ confirm.
   `HF_TOKEN`.
 - **MiniMax H3:** video with sound, from an image or a prompt. About 37 GB. Its
   [licence](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) does not cover
-  the EU, the UK, South Korea or the US.
+  the EU, the UK, South Korea or the US. It can also make a clip from the pictures of
+  characters and places you kept, and have a character say a line in its own voice
+  ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#video)).
 
 The template's 60 GB volume **cannot hold** a video model: create the pod with 110 GB for
 one, or 150 GB for both.

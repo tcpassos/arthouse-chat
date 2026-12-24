@@ -29,6 +29,11 @@ it a name. The style holds that image's model file, steps, cfg, its LoRAs (excep
 of a saved character, place or thing) and the negative prompt, when the model used one. Name
 it in a later request to use them again on another subject.
 
+To choose a pose by hand, ask to pose a mannequin. A 3D figure opens in the chat, standing or
+in the pose of the people of an earlier image, and the next image follows it. With Anima, the
+person of that image can be redrawn in the new pose. Starting from an image needs one more
+download, which the chat offers. Krea 2 follows one person, Anima up to two.
+
 ## Video
 
 The chat also makes **video from an image** (Wan 2.2, in clips of up to 5 seconds that
@@ -66,6 +71,14 @@ its log says so.
 about 37 GB. Read its
 [licence](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) first: it does not
 cover the European Union, the United Kingdom, South Korea or the United States.
+
+With one more model file (about 16 GB), H3 also makes a clip from the pictures of up to three
+characters, places or things you kept in the chat, without a start image: ask to install "MiniMax H3
+from references".
+
+**Voices.** Ask to install the voices (about 5 GB), and a character can have one: made from a
+description, or from a recording of 3 to 30 seconds with the words it says. In a clip or a timeline block made with H3, the
+character says the line you write in that voice, and the mouth follows it.
 
 ## Custom nodes
 
@@ -181,7 +194,8 @@ seconds of LTX in 3 min 55 s and 5 seconds of Wan at 720p in 15 min 38 s. The cu
 To keep the chats on your computer and pay for the pod only while it draws, run
 [`arthouse-chat`](https://github.com/tcpassos/arthouse-chat/tree/main/lite) there:
 the same chat in a light image, with an LLM you choose. The pod then needs
-`ARTHOUSE_HTTP_TOKEN`, and `CHAT=off` if you do not want its own chat.
+`ARTHOUSE_HTTP_TOKEN`, and `CHAT=off` if you do not want its own chat. With ComfyUI on your
+own computer, the same Compose runs arthouse there too, and no pod is needed.
 
 ## ComfyUI's password
 
