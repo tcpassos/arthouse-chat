@@ -28,16 +28,19 @@ and compaction and summary settings they changed.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import os
 import re
 import secrets
+import sqlite3
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 BASE = os.environ.get("OWUI_INTERNAL_URL", "http://127.0.0.1:3000")
 DATA = os.environ.get("OWUI_DATA", "/workspace/open-webui")
@@ -145,6 +148,10 @@ API_SUMMARY_PARAMS = {"max_tokens": 4096, "custom_params": {}}
 #: What SUMMARY_PARAMS set up to 0.18: taken out of a volume set up then.
 OLD_SUMMARY_CUSTOM = {"chat_template_kwargs": '{"enable_thinking": false}'}
 DEFAULT_ADMIN_EMAIL = "admin@arthouse.local"
+#: The one account of an Open WebUI without a login; its name for it, not ours.
+NO_LOGIN_EMAIL = "admin@localhost"
+#: "off": Open WebUI runs without one (lite/start.sh).
+LOGIN = os.environ.get("ARTHOUSE_CHAT_LOGIN", "") != "off"
 # The project was called easel until 0.7.0. A volume from before keeps its admin
 # account, and its tool server, models and state file are replaced by the new ones.
 OLD_NAME = "easel"
@@ -305,6 +312,49 @@ def admin_credentials() -> tuple[str, str]:
     os.chmod(path, 0o600)
     print(f"[webui] generated admin password, saved in {path}", flush=True)
     return email, password
+
+
+def prepare_account() -> bool:
+    """For the chat on one's own computer, before Open WebUI starts. True when it is to
+    ask for a login: a password was chosen, or the volume has accounts of its own, whose
+    login Open WebUI does not turn off.
+
+    Without a login Open WebUI has one account, NO_LOGIN_EMAIL, and signs everybody in to
+    it with the password "admin". Changed in the chat, that one is set again here, or
+    nobody would get in. When a password is chosen later, the account and its
+    conversations move to it before anyone can sign in with the old one."""
+    email = os.environ.get("WEBUI_ADMIN_EMAIL", "").strip() or DEFAULT_ADMIN_EMAIL
+    password = os.environ.get("WEBUI_ADMIN_PASSWORD", "").strip()
+    path = os.path.join(DATA, "webui.db")
+    emails: list[str] = []
+    if os.path.exists(path):
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'user'").fetchone():
+                emails = [row[0] for row in db.execute('SELECT email FROM "user"')]
+    if NO_LOGIN_EMAIL in emails:
+        set_account(path, *((email.lower(), password) if password else (NO_LOGIN_EMAIL, "admin")))
+        return bool(password)
+    return bool(password or emails)
+
+
+def set_account(path: str, email: str, password: str) -> None:
+    """Give the account without a login this e-mail and password, both or neither, and
+    end the sessions opened before. Nothing changes when it has them already."""
+    import bcrypt
+
+    given = password.encode()[:72]   # what Open WebUI reads of one, as bcrypt does
+    hashed = bcrypt.hashpw(given, bcrypt.gensalt()).decode()
+    with contextlib.closing(sqlite3.connect(path)) as db, db:
+        if email != NO_LOGIN_EMAIL and db.execute(
+                'SELECT 1 FROM "user" WHERE email = ?', (email,)).fetchone():
+            sys.exit(f"[webui] the chat already has another user with the e-mail {email}: "
+                     "choose a different one for the admin in WEBUI_ADMIN_EMAIL")
+        had = db.execute("SELECT password FROM auth WHERE email = ?", (NO_LOGIN_EMAIL,)).fetchone()
+        if email == NO_LOGIN_EMAIL and had and bcrypt.checkpw(given, had[0].encode()):
+            return
+        db.execute("UPDATE auth SET email = ?, password = ?, session_stamp = ? WHERE email = ?",
+                   (email, hashed, str(uuid.uuid4()), NO_LOGIN_EMAIL))
+        db.execute('UPDATE "user" SET email = ? WHERE email = ?', (email, NO_LOGIN_EMAIL))
 
 
 def sign_in(email: str, password: str) -> str | None:
@@ -885,7 +935,8 @@ def set_up(token: str, skills: list[str] | None, note: str = "") -> None:
 
 def main() -> None:
     wait_ready()
-    email, password = admin_credentials()
+    # Without a login, Open WebUI signs in whoever asks, to its one account.
+    email, password = admin_credentials() if LOGIN else ("", "")
     token = sign_in(email, password)
     if token is None and email == DEFAULT_ADMIN_EMAIL:
         token = sign_in(OLD_ADMIN_EMAIL, password)   # the account of an older volume
@@ -922,8 +973,14 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
-        # "credentials": only make the admin's password, before Open WebUI starts.
-        admin_credentials() if sys.argv[1:] == ["credentials"] else main()
+        # Before Open WebUI starts. "credentials": only make the admin's password.
+        # "account": see prepare_account; says "login" or "no-login".
+        if sys.argv[1:] == ["credentials"]:
+            admin_credentials()
+        elif sys.argv[1:] == ["account"]:
+            print("login" if prepare_account() else "no-login")
+        else:
+            main()
     except urllib.error.HTTPError as exc:
         # The path only: an answer can carry keys, a query string a token.
         sys.exit(f"[webui] {exc.code} on {urllib.parse.urlsplit(exc.url).path}")

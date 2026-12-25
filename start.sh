@@ -410,14 +410,14 @@ keep_running arthouse env \
     "$ARTHOUSE_HOME/.venv/bin/python" -m arthouse.server
 
 # The Civitai search server comes with arthouse (vendor/): the official one, limited to
-# the tools that read. An arthouse from before it uses the hosted server instead. With
-# CIVITAI_ACCOUNT_LEVEL=true, searches follow the browsing level of the CIVITAI_TOKEN
-# account; otherwise they return what anyone sees.
+# the tools that read. An arthouse from before it uses the hosted server instead. With a
+# CIVITAI_TOKEN, searches follow the browsing level saved in its account; without one they
+# return what anyone sees.
 # Both search servers belong to the chat: without it (CHAT=off) they stay off.
 CIVITAI_MCP="$ARTHOUSE_HOME/vendor/civitai-mcp-server.mjs"
 if [[ "$CHAT" == on && -f "$CIVITAI_MCP" ]]; then
     say "starting the Civitai search server"
-    keep_running civitai env         MCP_TRANSPORT=http PORT=8767 CIVITAI_API_KEY= CIVITAI_WEB_URL=https://civitai.com         CIVITAI_BROWSE_ONLY=true LOCAL_USER_BROWSING_LEVEL="${CIVITAI_ACCOUNT_LEVEL:-false}"         node "$CIVITAI_MCP"
+    keep_running civitai env         MCP_TRANSPORT=http PORT=8767 CIVITAI_API_KEY= CIVITAI_WEB_URL=https://civitai.com         CIVITAI_BROWSE_ONLY=true LOCAL_USER_BROWSING_LEVEL=true         node "$CIVITAI_MCP"
 fi
 
 # ----- 2b. mcp-danbooru, installed from GitHub at DANBOORU_REF ------------------

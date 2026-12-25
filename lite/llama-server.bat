@@ -3,6 +3,15 @@ rem The LLM on this computer, for the chat's LLM_BASE_URL=http://host.docker.int
 rem Reads the .env beside it, so the key, the name and the context match the chat's.
 rem Measured on an RTX 3070 8 GB with 32 GB of RAM: about 30 tokens a second (README.md).
 setlocal
+rem ----- Fill in: the folder of llama.cpp and the model's files -----
+set "LLAMA_DIR=C:\llama.cpp"
+set "MODEL_FILE=C:\models\Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+set "MMPROJ_FILE=C:\models\mmproj-BF16.gguf"
+rem How many of the model's 40 layers keep their experts in RAM. 40 fits 8 GB of VRAM;
+rem lower it with a bigger card
+set "CPU_MOE_LAYERS=40"
+rem ------------------------------------------------------------------
+rem A .env of 0.25.0 or older may have those four too, and then they win.
 cd /d "%~dp0"
 if not exist .env (
     echo There is no .env here. Copy .env.example to .env and fill it in.

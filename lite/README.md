@@ -6,8 +6,8 @@ with may each be somewhere else:
 | Part | Where it may run | What says so in `.env` |
 |---|---|---|
 | The chat (Open WebUI) | this computer, `localhost:3000` | |
-| arthouse, which runs ComfyUI for it | this computer, or a pod | `COMPOSE_PROFILES` |
-| ComfyUI | this computer, another computer, or a pod | `COMFYUI_URL`, or `ARTHOUSE_MCP_URL` |
+| arthouse, which runs ComfyUI for it | this computer, or a pod | `ARTHOUSE_MCP_URL`: empty for this computer |
+| ComfyUI | this computer, another computer, or a pod | `COMFYUI_URL`, or the pod of `ARTHOUSE_MCP_URL` |
 | The LLM | this computer, another computer, or a provider | `LLM_BASE_URL` |
 
 ```
@@ -27,23 +27,21 @@ computers.
    Engine on Linux.
 2. **The files.** Download
    [arthouse-chat.zip](https://github.com/tcpassos/arthouse-chat/releases/latest/download/arthouse-chat.zip)
-   and extract it (there from release 0.25.0 on). In its folder, copy `.env.example` to
-   `.env`.
-3. **Fill in `.env`** with a text editor: where ComfyUI is (below) and [the LLM](#the-llm).
+   and extract it. In its folder, copy `.env.example` to `.env`.
+3. **Fill in `.env`** with a text editor. With ComfyUI on this computer, only the three
+   lines of [the LLM](#the-llm) are needed.
 4. **Start it.** Open a terminal in that folder (on Windows 11, right-click it and choose
    Open in Terminal), run `docker compose up -d`, and open <http://localhost:3000>. The
-   first start downloads the images and takes a few minutes. The login is
-   `admin@arthouse.local` with your `WEBUI_ADMIN_PASSWORD`, or the one in
-   `docker compose exec chat cat /data/open-webui/admin-credentials.txt`.
+   first start downloads the images and takes a few minutes. The chat opens without a
+   login, unless you [choose a password](#a-login).
 
 From then on it starts with Docker. After a change to `.env`, run `docker compose up -d`
 again.
 
 ### ComfyUI on this computer
 
-Keep `COMPOSE_PROFILES=arthouse`, make up an `ARTHOUSE_HTTP_TOKEN` and, if the chat may
-install models, fill in `COMFYUI_MODELS`. ComfyUI stays outside Docker, as you installed
-it, and has to be open when you draw.
+Nothing to fill in, unless the chat may install models: then `COMFYUI_MODELS`. ComfyUI
+stays outside Docker, as you installed it, and has to be open when you draw.
 
 - **Models.** With `COMFYUI_MODELS`, the chat installs models and LoRAs into ComfyUI's
   folder, after you agree to each. Without it, it draws with the ones you have. When the
@@ -86,9 +84,8 @@ network you trust. Use the IP address, since containers do not find names such a
 
 ### A pod with only ComfyUI
 
-Keep `COMPOSE_PROFILES=arthouse` and make up an `ARTHOUSE_HTTP_TOKEN`. Then
-`COMFYUI_URL=https://<pod id>-8188.proxy.runpod.net` and `COMFYUI_AUTH=Bearer <the pod's
-token>`: its `COMFYUI_TOKEN`, or the one in the pod's log, in the line `ComfyUI: open
+Fill in `COMFYUI_URL=https://<pod id>-8188.proxy.runpod.net` and `COMFYUI_AUTH=Bearer <the
+pod's token>`: its `COMFYUI_TOKEN`, or the one in the pod's log, in the line `ComfyUI: open
 ...?token=...`. Leave `COMFYUI_MODELS` empty. The pictures are kept here, also after the pod
 is gone, and a picture attached in the chat can be edited. The chat cannot install models on
 that pod: for that, use the next option. `COMFYUI_AUTH` is only sent over https.
@@ -99,8 +96,9 @@ that pod: for that, use the next option. `COMFYUI_AUTH` is only sent over https.
    you choose your own app) and `ARTHOUSE_HTTP_TOKEN` from a Runpod secret
    ([how](../README.md#arthouse-for-a-client-outside-the-pod)). Its arthouse must be the
    one of this release or newer.
-2. In `.env`, leave `COMPOSE_PROFILES` empty, and fill in the pod's address in
-   `ARTHOUSE_MCP_URL` and its token.
+2. In `.env`, fill in the pod's address in `ARTHOUSE_MCP_URL` and its token in
+   `ARTHOUSE_HTTP_TOKEN`. The arthouse of this computer starts all the same, and nothing
+   uses it.
 
 A new pod has a new address: change `ARTHOUSE_MCP_URL` and run `docker compose up -d`
 again. Pictures in older chats are links to the pod they were made on, and open only
@@ -115,14 +113,33 @@ arthouse, on the pod, cannot open a picture attached in the chat, though the LLM
 To edit one, ask for it: the chat shows arthouse's page for choosing a picture, and the
 browser sends the file straight to the pod.
 
+### A login
+
+Only this computer opens the chat, so it asks for no login: anyone who uses this computer,
+and any program on it, can open it, read the conversations and change its settings. To have
+a login, fill in `WEBUI_ADMIN_PASSWORD` and run `docker compose up -d`. You sign in as
+`admin@arthouse.local`, and the conversations stay. Open WebUI does not go back to no login
+afterwards: emptying the password later leaves the login on, and other changes to `.env` then
+stop reaching the chat.
+
+A chat set up with 0.25.0 or older has an account, and keeps its login for the same reason.
+If you never chose its password, it is in
+`docker compose exec chat cat /data/open-webui/admin-credentials.txt`.
+
 ### Changing it later
 
-To move arthouse, run `docker compose down` **before** changing `COMPOSE_PROFILES`, then
-`docker compose up -d`. The chats stay. For the rest, change `.env` and run
-`docker compose up -d`. A ComfyUI address you asked the chat to connect to is remembered and
-comes before `COMFYUI_URL`: ask it to connect to the new one.
+Change `.env` and run `docker compose up -d`. The chats stay. To move arthouse to a pod, fill
+in `ARTHOUSE_MCP_URL` and `ARTHOUSE_HTTP_TOKEN`; to bring it back, empty both. A ComfyUI
+address you asked the chat to connect to is remembered and comes before `COMFYUI_URL`: ask it to connect to the new one.
 
 ## Updating
+
+**From 0.25.0:** `COMPOSE_PROFILES` and `CIVITAI_ACCOUNT_LEVEL` are no longer needed, nor is
+`ARTHOUSE_HTTP_TOKEN` with arthouse here. A filled-in `.env` works as it is, and the token in
+it is kept. `ARTHOUSE_MCP_URL` alone now says where arthouse is: with arthouse here, make sure
+it is empty. Civitai searches now always follow the browsing level of the `CIVITAI_TOKEN`
+account. With arthouse on a pod, the one of this computer now starts too and takes port 8765:
+change `ARTHOUSE_PORT` if another program has it.
 
 **From 0.24.0 or older:** `.env` is now read by Docker Compose, which gives quotes, `$` and a
 `#` after a space their own meaning. If your password has one of them, change it in the chat
@@ -151,8 +168,8 @@ Connections, and switch between them in any conversation: all of them have artho
 ### On this computer (Windows)
 
 [`llama-server.bat`](llama-server.bat), to put beside your `.env`, starts [llama.cpp](https://github.com/ggml-org/llama.cpp/releases)
-(v1.2.0, build b13368 or newer, the CUDA zip and its `cudart` zip in one folder) with the settings below. It reads
-that `.env`, where you set the folder of llama.cpp and the model's files. Set
+(v1.2.0, build b13368 or newer, the CUDA zip and its `cudart` zip in one folder) with the settings below. Write
+the folder of llama.cpp and the model's files at its top. The rest it reads from `.env`. Set
 `LLM_API_KEY` too: without a key, a web page open in your browser could use the LLM.
 
 The model is the pod's default,
@@ -190,9 +207,6 @@ Docker's address.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `COMPOSE_PROFILES` | none (`arthouse` in `.env.example`) | `arthouse`: it runs here, beside the chat. Empty: it is on a pod |
-| `ARTHOUSE_HTTP_TOKEN` | none, **required** | With arthouse here, one you make up, of 24 or more letters and digits: pictures in older chats stop opening when it changes. With arthouse on a pod, the pod's |
-| `ARTHOUSE_MCP_URL` | none | Only with arthouse on a pod, and then **required**: `https://<pod id>-8080.proxy.runpod.net/mcp` |
 | `COMFYUI_URL` | `http://host.docker.internal:8188` | Only with arthouse here: ComfyUI, as the containers see it. An address you had the chat connect to is remembered and comes first |
 | `COMFYUI_AUTH` | none | Only with arthouse here, for a ComfyUI over https that asks for a token: `Bearer <token>` |
 | `COMFYUI_MODELS` | none | Only with ComfyUI on this computer: the full path of its `models` folder, which must exist, for installing models |
@@ -201,19 +215,23 @@ Docker's address.
 | `LLM_API_KEY` | none | Its key |
 | `LLM_ALIAS` | `arthouse-llm` | The model's name there |
 | `LLM_CTX` | `98304` | Context of a conversation with this LLM; older messages are summarised near its end |
-| `WEBUI_ADMIN_PASSWORD`, `WEBUI_ADMIN_EMAIL` | generated, `admin@arthouse.local` | The login. The password sets the admin's on the first start, and the setup signs in with it on every start: after changing it in the chat, change it here too, or changes to this file stop reaching the chat (the log says so) |
+| `WEBUI_ADMIN_PASSWORD`, `WEBUI_ADMIN_EMAIL` | none, `admin@arthouse.local` | With a password, the chat asks for a [login](#a-login). The setup signs in with it on every start: after changing it in the chat, change it here too, or changes to this file stop reaching the chat (the log says so) |
 | `CHAT_PORT`, `ARTHOUSE_PORT` | `3000`, `8765` | The ports on this computer. Pictures in older chats stop opening when `ARTHOUSE_PORT` changes |
-| `CIVITAI_TOKEN`, `HF_TOKEN`, `CIVITAI_ACCOUNT_LEVEL` | none, none, `false` | As on the pod |
+| `CIVITAI_TOKEN`, `HF_TOKEN` | none | Your accounts, for downloads that ask for one. Civitai searches follow the browsing level saved in yours; without the token, they show what anyone sees |
+| `ARTHOUSE_MCP_URL`, `ARTHOUSE_HTTP_TOKEN` | none | Only with arthouse on a pod, and then both: `https://<pod id>-8080.proxy.runpod.net/mcp` and the pod's token |
 
 Write the values without quotes, `$` or ` #`. A variable of the same name set on your computer,
 such as `HF_TOKEN`, wins over `.env`. The file may also be elsewhere, or have another name:
 `docker compose --env-file <file> up -d`, with the same option in every other command.
 
-The chats are in the volume `arthouse-chat`, and the pictures made here in `arthouse-data`.
-`docker compose down` keeps both; `docker compose down -v` deletes them.
+The chats are in the volume `arthouse-chat`, the pictures made here in `arthouse-data`, and
+the token the two containers share in `arthouse-token`. `docker compose down` keeps them;
+`docker compose down -v` deletes them.
 
-**Security.** `.env` holds your keys and a token that runs code where arthouse is: keep it
+**Security.** `.env` holds your keys and, with a pod, a token that runs code there: keep it
 out of git and of synced folders such as OneDrive. The ports only answer this computer.
+Without a login, the chat also refuses every address but `localhost` and `127.0.0.1`, so
+that a web page cannot pass for it.
 
 ## Moving the chats of a pod here
 

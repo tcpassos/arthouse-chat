@@ -96,9 +96,9 @@ download happens after you choose and confirm.
   runs inside the pod with only Civitai's 7 read tools; the ones that post, comment or
   send messages do not exist in it.
 - **Without the key**, searches are anonymous.
-- **Results are what any visitor sees**, with or without the key. To follow the browsing
-  level saved in your account (adult content included, if the account allows it), set
-  `CIVITAI_ACCOUNT_LEVEL=true` together with the key.
+- **The key also sets what the searches show:** they follow the browsing level saved in your
+  account, adult content included if the account allows it, for everybody who uses the
+  chat. Change it in your Civitai account. Without the key, they show what any visitor sees.
 - **To turn it off:** in the chat, Admin Panel > Settings > External Tools. The choice is
   kept on the volume. The Hugging Face search is there too, off by default.
 
