@@ -35,7 +35,7 @@ uv pip install --python "$python" --no-cache "open-webui==$version"
 # (`visibility: ["app"]`) on every click; Open WebUI asks "Tool call" for each one.
 # Skip that dialog for those tools only: tools the model can call still ask, and
 # downloads still ask. A message a page sends to the chat skips its own dialog only for
-# arthouse's pages (OPEN_WEBUI_TRUSTED_APP_MESSAGES); other servers' pages ask. Fails
+# the pages of our own servers (OPEN_WEBUI_TRUSTED_APP_MESSAGES); other servers' pages ask. Fails
 # the build if this Open WebUI version no longer matches. The checks after it confirm
 # both edits are in and that the patched frontend chunk still parses (as a module:
 # plain --check skips ESM).

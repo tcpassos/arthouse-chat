@@ -13,7 +13,7 @@ button then pops a dialog with raw JSON. This patch:
 
 And a message a page sends to the chat ("the scene's video is done, show it") skips
 the "Confirm Prompt from Embed" dialog only when the page comes from a server listed in
-OPEN_WEBUI_TRUSTED_APP_MESSAGES (server ids, comma-separated; "arthouse" when unset,
+OPEN_WEBUI_TRUSTED_APP_MESSAGES (server ids, comma-separated; run-open-webui.sh sets it to our own; "arthouse" when unset,
 none when empty):
 3. backend: the `ui/resource` answer says `trusted_messages` for such a server;
 4. frontend: onmessage skips the dialog when it is set. Pages of other servers still
