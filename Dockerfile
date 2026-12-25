@@ -106,9 +106,9 @@ ENV STACK_PORT=8080 \
     INSTALL_SAGE=true \
     COMFY_SAGE_ATTENTION=auto \
     ARTHOUSE_REPO=https://github.com/tcpassos/arthouse \
-    ARTHOUSE_REF=v0.25.0 \
+    ARTHOUSE_REF=v0.26.0 \
     DANBOORU_REPO=https://github.com/tcpassos/mcp-danbooru \
-    DANBOORU_REF=v0.3.0 \
+    DANBOORU_REF=v0.4.0 \
     FASTEMBED_CACHE_PATH=/workspace/fastembed-cache
 
 EXPOSE 8080 8188

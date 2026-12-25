@@ -34,6 +34,11 @@ in the pose of the people of an earlier image, and the next image follows it. Wi
 person of that image can be redrawn in the new pose. Starting from an image needs one more
 download, which the chat offers. Krea 2 follows one person, Anima up to two.
 
+To pick a pose, an expression or clothes from pictures, ask to see the options. The
+[Tagbook](https://huggingface.co/spaces/tcpassos/tagbook) opens in the chat, with Danbooru's
+tags by group, and what you pick there goes to the chat. It is made for Anima, which was
+trained on these tags.
+
 ## Video
 
 The chat also makes **video from an image** (Wan 2.2, in clips of up to 5 seconds that

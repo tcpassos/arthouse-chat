@@ -6,7 +6,7 @@
 name: arthouse-chat
 services:
   chat:
-    image: tcpassos/arthouse-chat:${ARTHOUSE_CHAT_VERSION:-0.25.0}
+    image: tcpassos/arthouse-chat:${ARTHOUSE_CHAT_VERSION:-0.26.0}
     # Only this computer can open it.
     ports: ["127.0.0.1:${CHAT_PORT:-3000}:8080"]
     # Every value comes from here, so .env may have another name or folder (--env-file).
@@ -32,7 +32,7 @@ services:
 
   # What runs ComfyUI for the chat. With arthouse on a pod it starts too, and nothing uses it.
   arthouse:
-    image: tcpassos/arthouse:${ARTHOUSE_CHAT_VERSION:-0.25.0}
+    image: tcpassos/arthouse:${ARTHOUSE_CHAT_VERSION:-0.26.0}
     # The browser opens the pictures and arthouse's pages here.
     ports: ["127.0.0.1:${ARTHOUSE_PORT:-8765}:8765"]
     # Only what it uses: not the LLM's key, nor the chat's password.
