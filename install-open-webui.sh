@@ -27,6 +27,10 @@ uv pip install --python "$python" --no-cache "open-webui==$version"
 "$python" "$patches/open-webui-progress.py" "$package"
 "$python" -m py_compile "$package/utils/middleware.py" "$package/utils/mcp/client.py"
 
+# The names it answers to, for a chat without a login (run-open-webui.sh --no-login).
+"$python" "$patches/open-webui-hosts.py" "$package"
+"$python" -m py_compile "$package/main.py"
+
 # MCP App pages (the mask painter, the timeline) call their own page-only tools
 # (`visibility: ["app"]`) on every click; Open WebUI asks "Tool call" for each one.
 # Skip that dialog for those tools only: tools the model can call still ask, and

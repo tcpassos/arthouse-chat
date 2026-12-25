@@ -24,3 +24,18 @@ def test_the_chat_gets_every_setting_it_reads():
     read = re.search(r"for var in (.*?); do", START, re.S)[1].replace("\\", "").split()
     chat = COMPOSE.split("\n  arthouse:\n")[0]
     assert not [name for name in read if not re.search(rf"^      {name}: ", chat, re.M)]
+
+
+def test_only_the_llm_has_to_be_filled_in():
+    required = set(re.findall(r"\$\{([A-Z_]+):\?", COMPOSE))
+    assert required == {"LLM_BASE_URL"}
+    first = EXAMPLE.split("# ----- Optional")[0]
+    assert re.findall(r"(?m)^([A-Z_]+)=", first) == ["LLM_BASE_URL", "LLM_API_KEY", "LLM_ALIAS"]
+
+
+def test_the_two_containers_share_the_token_and_not_the_setting():
+    chat, arthouse = COMPOSE.split("\n  arthouse:\n", 1)
+    folder = re.search(r"ARTHOUSE_TOKEN_FILE:-(/[\w-]+)/token", START)[1]
+    assert f'"token:{folder}"' in chat and f"- token:{folder}:ro" in arthouse
+    assert f"ARTHOUSE_HTTP_TOKEN_FILE: {folder}/token" in arthouse
+    assert "ARTHOUSE_HTTP_TOKEN:" not in arthouse

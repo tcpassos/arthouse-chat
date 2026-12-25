@@ -209,9 +209,9 @@ There is nothing to configure at deploy. The rules:
   delete, do not exist in it. The chat's list of allowed tools is set again on every
   boot as a second barrier.
 - **The token** is the pod's own. With `CIVITAI_TOKEN` set, searches run with that
-  account's key; without it, anonymously. Either way the results are what anyone sees,
-  unless you set `CIVITAI_ACCOUNT_LEVEL=true`: then they follow the browsing level
-  saved in that account, mature content included when the account allows it.
+  account's key and follow the browsing level saved in that account, mature content
+  included when the account allows it, for everybody who uses the chat; without it, they
+  are anonymous and return what anyone sees.
 - **Downloads** are never made by an integration. The LLM shows what it found, and
   arthouse's `install_file` downloads the file the user picked, after a confirmation.
 - **Images name what they used.** A generated PNG, both the one in the chat and the one
@@ -396,7 +396,6 @@ a restart, not a new image:
 |---|---|---|
 | `ARTHOUSE_REF`, `ARTHOUSE_REPO` | the release's tag (`v0.25.0`), `https://github.com/tcpassos/arthouse` | arthouse version installed on boot: branch, tag or commit |
 | `DANBOORU_REF`, `DANBOORU_REPO` | `v0.3.0`, `https://github.com/tcpassos/mcp-danbooru` | mcp-danbooru version installed on boot: branch, tag or commit. Images up to 0.19.0 use `master`, which stays frozen at 0.1.0 (the last version named `mcp-danbooru-characters`) |
-| `CIVITAI_ACCOUNT_LEVEL` | `false` | `true`: Civitai searches follow the browsing level saved in the `CIVITAI_TOKEN` account, instead of what anyone sees |
 | `ARTHOUSE_RENDER_WAIT` | `90` | Seconds a render waits before answering "running" |
 | `STACK_PORT` | `8080` | The chat's port |
 

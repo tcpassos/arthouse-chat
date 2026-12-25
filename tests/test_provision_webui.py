@@ -1,10 +1,12 @@
 """provision-webui.py: the LLM connection, where arthouse's instructions come from,
 and the setup against a small stand-in for Open WebUI's API.
 Run: python3 -m pytest tests/test_provision_webui.py"""
+import contextlib
 import importlib.util
 import json
 import pathlib
 import socket
+import sqlite3
 import threading
 import time
 import urllib.parse
@@ -174,9 +176,9 @@ def webui():
 @pytest.fixture
 def setup(monkeypatch, tmp_path, webui):
     def make(**env):
-        return load(monkeypatch, OWUI_INTERNAL_URL=webui.url, OWUI_DATA=str(tmp_path),
-                    WEBUI_ADMIN_PASSWORD="password",
-                    ARTHOUSE_SKILL=str(tmp_path / "none" / "skills" / "x" / "SKILL.md"), **env)
+        return load(monkeypatch, **{
+            "OWUI_INTERNAL_URL": webui.url, "OWUI_DATA": str(tmp_path), "WEBUI_ADMIN_PASSWORD": "password",
+            "ARTHOUSE_SKILL": str(tmp_path / "none" / "skills" / "x" / "SKILL.md"), **env})
     return make
 
 
@@ -490,3 +492,59 @@ def test_an_arthouse_that_does_not_answer(monkeypatch):
                 ARTHOUSE_MCP_URL="http://127.0.0.1:9/mcp")
     with pytest.raises(chat.NoSkills, match="does not answer"):
         chat.load_skills()
+
+
+def accounts(tmp_path, *emails, password="admin"):
+    bcrypt = pytest.importorskip("bcrypt")
+    hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt(4)).decode()
+    with contextlib.closing(sqlite3.connect(tmp_path / "webui.db")) as db, db:
+        db.execute('CREATE TABLE "user" (id TEXT, email TEXT UNIQUE)')
+        db.execute("CREATE TABLE auth (id TEXT, email TEXT, password TEXT, session_stamp TEXT)")
+        for email in emails:
+            db.execute('INSERT INTO "user" VALUES (?, ?)', (email, email))
+            db.execute("INSERT INTO auth VALUES (?, ?, ?, 'old')", (email, email, hashed))
+
+
+def account(tmp_path, password):
+    """The one account's e-mail, whether `password` opens it, and its session stamp."""
+    import bcrypt
+    with contextlib.closing(sqlite3.connect(tmp_path / "webui.db")) as db:
+        (email, hashed, stamp), = db.execute("SELECT email, password, session_stamp FROM auth")
+        assert db.execute('SELECT email FROM "user"').fetchall() == [(email,)]
+    return email, bcrypt.checkpw(password.encode(), hashed.encode()), stamp
+
+
+def test_no_login_on_a_new_volume_without_a_password(setup):
+    assert setup(WEBUI_ADMIN_PASSWORD="").prepare_account() is False
+    assert setup(WEBUI_ADMIN_PASSWORD="mine").prepare_account() is True
+
+
+def test_a_volume_with_an_account_of_its_own_keeps_its_login(setup, tmp_path):
+    accounts(tmp_path, "admin@arthouse.local", password="kept")
+    assert setup(WEBUI_ADMIN_PASSWORD="").prepare_account() is True
+    assert account(tmp_path, "kept") == ("admin@arthouse.local", True, "old")
+
+
+def test_a_password_chosen_later_takes_over_the_account(setup, tmp_path):
+    accounts(tmp_path, "admin@localhost")
+    assert setup(WEBUI_ADMIN_PASSWORD="").prepare_account() is False
+    assert account(tmp_path, "admin") == ("admin@localhost", True, "old")
+    assert setup(WEBUI_ADMIN_PASSWORD="mine").prepare_account() is True
+    email, opens, stamp = account(tmp_path, "mine")
+    assert (email, opens) == ("admin@arthouse.local", True) and stamp != "old"
+    # There is no way back to no login.
+    assert setup(WEBUI_ADMIN_PASSWORD="").prepare_account() is True
+
+
+def test_a_password_changed_in_a_chat_without_a_login_does_not_close_it(setup, tmp_path):
+    accounts(tmp_path, "admin@localhost", password="changed")
+    assert setup(WEBUI_ADMIN_PASSWORD="").prepare_account() is False
+    assert account(tmp_path, "admin")[:2] == ("admin@localhost", True)
+
+
+def test_a_chosen_email_that_another_user_has_is_said(setup, tmp_path):
+    accounts(tmp_path, "admin@localhost", "me@example.org")
+    with pytest.raises(SystemExit, match="another user"):
+        setup(WEBUI_ADMIN_PASSWORD="mine", WEBUI_ADMIN_EMAIL="Me@example.org").prepare_account()
+    # Without a password nothing is in the way: nobody signs in.
+    assert setup(WEBUI_ADMIN_PASSWORD="", WEBUI_ADMIN_EMAIL="").prepare_account() is False

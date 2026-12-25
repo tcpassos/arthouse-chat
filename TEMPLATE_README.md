@@ -71,8 +71,7 @@ LLM; without one there, the default LLM runs. These are the ones you may want to
 |---|---|
 | `WEBUI_ADMIN_PASSWORD` | Password of the chat and of ComfyUI. Best as a secret: `{{ RUNPOD_SECRET_<name> }}`. If empty, the chat's is generated and saved to `/workspace/open-webui/admin-credentials.txt`, and ComfyUI gets its own token (a link in the Logs). The chat only reads it on the first boot of a new volume |
 | `CONFIG_URL` | What the pod installs: models, LoRAs, nodes and the chat's LLM. The template installs Anima and the default LLM. **Required** on a new volume |
-| `HF_TOKEN`, `CIVITAI_TOKEN` | For gated downloads and for the chat's Civitai searches. Use secrets |
-| `CIVITAI_ACCOUNT_LEVEL` | `true`: Civitai searches follow the browsing level of the `CIVITAI_TOKEN` account |
+| `HF_TOKEN`, `CIVITAI_TOKEN` | For gated downloads and for the chat's Civitai searches, which follow the browsing level of that account. Use secrets |
 | `LLM_URL` | Only to use an LLM other than the config's: direct link to its GGUF. `none`: no LLM on the pod, and you connect a provider in the chat's settings ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#an-llm-of-your-own)) |
 | `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256`, `LLM_CTX`, `LLM_PARALLEL`, `LLM_EXTRA_ARGS` | They describe the LLM in `LLM_URL`: set them together with it ([how](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md#changing-the-llm)) |
 | `COMFYUI_TOKEN` | Another password for ComfyUI, in place of the chat's: at least 20 characters from `A-Z a-z 0-9 _ -`. Use a secret |
