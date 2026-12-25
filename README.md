@@ -304,7 +304,7 @@ Run it outside Runpod with a config:
 docker run --gpus all -p 8080:8080 -p 8188:8188 -v comfyui:/workspace \
     -e CONFIG_URL=https://raw.githubusercontent.com/tcpassos/arthouse/main/models/anima/comfyforge.json \
     -e WEBUI_ADMIN_PASSWORD=<your password> \
-    tcpassos/comfyui-cloud-chat:0.25.0
+    tcpassos/comfyui-cloud-chat:0.26.0
 ```
 
 Build args: `LLAMA_CPP_REF` (default `v1.2.0`), `CUDA_ARCHS` (default
@@ -394,8 +394,8 @@ a restart, not a new image:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ARTHOUSE_REF`, `ARTHOUSE_REPO` | the release's tag (`v0.25.0`), `https://github.com/tcpassos/arthouse` | arthouse version installed on boot: branch, tag or commit |
-| `DANBOORU_REF`, `DANBOORU_REPO` | `v0.3.0`, `https://github.com/tcpassos/mcp-danbooru` | mcp-danbooru version installed on boot: branch, tag or commit. Images up to 0.19.0 use `master`, which stays frozen at 0.1.0 (the last version named `mcp-danbooru-characters`) |
+| `ARTHOUSE_REF`, `ARTHOUSE_REPO` | the release's tag (`v0.26.0`), `https://github.com/tcpassos/arthouse` | arthouse version installed on boot: branch, tag or commit |
+| `DANBOORU_REF`, `DANBOORU_REPO` | `v0.4.0`, `https://github.com/tcpassos/mcp-danbooru` | mcp-danbooru version installed on boot: branch, tag or commit. Images up to 0.19.0 use `master`, which stays frozen at 0.1.0 (the last version named `mcp-danbooru-characters`) |
 | `ARTHOUSE_RENDER_WAIT` | `90` | Seconds a render waits before answering "running" |
 | `STACK_PORT` | `8080` | The chat's port |
 
@@ -403,6 +403,7 @@ Each image release pins its defaults:
 
 | Image | arthouse (`ARTHOUSE_REF`) | Open WebUI | llama.cpp | mcp-danbooru |
 |---|---|---|---|---|
+| `comfyui-cloud-chat:0.26.0` (built on `comfyui-cloud:0.25.0`), `arthouse-chat:0.26.0` (its Compose also runs arthouse, `tcpassos/arthouse:0.26.0`, and takes no older images) | `v0.26.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.4.0` |
 | `comfyui-cloud-chat:0.25.0` (built on `comfyui-cloud:0.25.0`), `arthouse-chat:0.25.0` (its Compose can also run arthouse, `tcpassos/arthouse:0.25.0`, beside the chat) | `v0.25.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.3.0` |
 | `comfyui-cloud-chat:0.24.0`, `arthouse-chat:0.24.0` (every LLM in the chat has arthouse, and the pod's LLM can come from the config; an older image ignores the config's `chat` block) | `v0.24.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.3.0` |
 | `comfyui-cloud-chat:0.23.0`, `arthouse-chat:0.23.0` (a model deleted from the chat stays deleted; on an older image, even with this arthouse, the next boot downloads it again) | `v0.23.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.2.0` |
@@ -412,7 +413,7 @@ Each image release pins its defaults:
 | `comfyui-cloud-chat:0.20.0` | `v0.20.0` (template and image default) | 0.14.0 | v1.2.0 | `v0.2.0` |
 | `comfyui-cloud-chat:0.19.0` | `v0.19.0` (template and image default) | 0.14.0 | v1.2.0 | `master` |
 | `comfyui-cloud-chat:0.18.1` | `v0.18.1` (template; image default `main`) | 0.14.0 | v1.1.0 | `master` |
-| next | its release tag (image default too) | 0.14.0 | see `LLAMA_CPP_REF` | `v0.3.0` |
+| next | its release tag (image default too) | 0.14.0 | see `LLAMA_CPP_REF` | `v0.4.0` |
 
 On every boot, `arthouse-install-apps` resolves `ARTHOUSE_REF` and `DANBOORU_REF` to a commit
 and installs each into `/workspace/apps/`, unless that commit is already there. The

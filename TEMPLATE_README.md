@@ -5,7 +5,7 @@ before, on port 8188. The chat is on port 8080: you describe the scene in plain 
 LLM writes the prompt, renders the image in ComfyUI, checks the preview and fixes what
 came out different.
 
-Image: `tcpassos/comfyui-cloud-chat:0.25.0`, built on `tcpassos/comfyui-cloud`.
+Image: `tcpassos/comfyui-cloud-chat:0.26.0`, built on `tcpassos/comfyui-cloud`.
 This page has what you need to start. The rest is in the
 [full guide](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md).
 
@@ -33,6 +33,8 @@ This page has what you need to start. The rest is in the
 - A new image that follows the pose or the depth of an earlier one or, with Anima, its
   line art or a sketch you draw in the chat.
 - A person in another pose: you move a 3D mannequin in the chat, and the picture follows.
+- Poses, expressions and clothes picked from pictures: ask to see the options, and the
+  Tagbook, with tags for Anima by group, opens in the chat.
 - Characters, places and things kept by name and used again, each character with a voice of
   its own if you like.
 - A look that came out well, kept by name and used again in other images.
