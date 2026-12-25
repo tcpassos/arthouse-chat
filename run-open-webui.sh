@@ -15,7 +15,7 @@ fi
 exec env \
     "${login[@]}" \
     ENABLE_OLLAMA_API=False \
-    OPEN_WEBUI_TRUSTED_APP_MESSAGES="${OPEN_WEBUI_TRUSTED_APP_MESSAGES-arthouse}" \
+    OPEN_WEBUI_TRUSTED_APP_MESSAGES="${OPEN_WEBUI_TRUSTED_APP_MESSAGES-arthouse,danbooru}" \
     ENABLE_TITLE_GENERATION=False ENABLE_TAGS_GENERATION=False \
     ENABLE_FOLLOW_UP_GENERATION=False ENABLE_AUTOCOMPLETE_GENERATION=False \
     /opt/open-webui/bin/open-webui serve "$@"
