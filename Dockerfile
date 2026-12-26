@@ -18,9 +18,9 @@
 #  CHAT=off leave parts out (see start.sh).
 # =============================================================================
 
-# A fixed version, never a moving tag; 0.25.0 is the first with what this image asks of
-# the base (COMFY_SAGE_ATTENTION below, COMFYUI_LOGIN_PASSWORD in start.sh).
-ARG BASE_IMAGE=tcpassos/comfyui-cloud:0.25.0
+# A fixed version, never a moving tag; 0.26.1 is the first with what this image asks of
+# the base (COMFY_SAGE_ATTENTION below, COMFYUI_LOGIN_PASSWORD and comfy_public_url in start.sh).
+ARG BASE_IMAGE=tcpassos/comfyui-cloud:0.26.1
 ARG BUILD_IMAGE=pytorch/pytorch:2.12.0-cuda13.0-cudnn9-devel
 
 # ----- llama-server, built against the same CUDA and OS as the base ----------
