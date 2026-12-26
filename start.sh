@@ -227,11 +227,11 @@ export ARTHOUSE_HTTP_TOKEN="${ARTHOUSE_PUBLIC_TOKEN:-$ARTHOUSE_SIGNING_KEY}"
 export DANBOORU_HTTP_TOKEN="${DANBOORU_HTTP_TOKEN:-$(secret "$ARTHOUSE_DATA/danbooru-token")}"
 export WEBUI_SECRET_KEY="${WEBUI_SECRET_KEY:-$(secret "$OWUI_DATA/secret-key")}"
 
-if [[ -n "${RUNPOD_POD_ID:-}" ]]; then
-    PUBLIC_URL="https://${RUNPOD_POD_ID}-${STACK_PORT}.proxy.runpod.net"
-else
-    PUBLIC_URL="${STACK_PUBLIC_URL:-http://localhost:${STACK_PORT}}"
-fi
+# Where people reach the chat: the address given, else the one the cloud gives this port.
+# shellcheck source=/dev/null
+source /usr/local/lib/comfy-address.sh
+PUBLIC_URL="${STACK_PUBLIC_URL:-$(comfy_public_url "$STACK_PORT" || echo "http://localhost:${STACK_PORT}")}"
+PUBLIC_URL="${PUBLIC_URL%/}"
 say "public address: $PUBLIC_URL"
 [[ -n "$ARTHOUSE_PUBLIC_TOKEN" ]] && say "arthouse for MCP clients: $PUBLIC_URL/mcp (Authorization: Bearer <ARTHOUSE_HTTP_TOKEN>)"
 

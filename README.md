@@ -42,7 +42,7 @@ On Runpod it is the template **ComfyUI One-Click Deploy + Chat**: its text is
 | `LLM_PARALLEL` | `1` | Conversations llama-server answers at the same time, each with its own `LLM_CTX` (`-np`; the default preset uses `2`) |
 | `LLM_EXTRA_ARGS` | — | More `llama-server` flags, e.g. `--reasoning-budget 512` |
 | `CHAT` | the config's, or `on` | `off`: no chat and no LLM, only ComfyUI and arthouse, for an MCP client elsewhere (see [arthouse for a client outside the pod](#arthouse-for-a-client-outside-the-pod)) |
-| `STACK_PUBLIC_URL` | `http://localhost:8080` | Outside Runpod: the address of the chat's port as browsers and clients reach it. Image links and `/mcp`'s host check use it (on Runpod the pod's proxy address is used) |
+| `STACK_PUBLIC_URL` | the address Runpod or Vast.ai gives the port, else `http://localhost:8080` | The address of the chat's port as browsers and clients reach it. Image links and `/mcp`'s host check use it. Set it on any other server, or for a domain of your own |
 | `ARTHOUSE_HTTP_TOKEN` | — | Opens arthouse's `/mcp` on the chat's port, for a client outside the pod. At least 24 characters, best from a Runpod secret. Required with `CHAT=off` |
 
 `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256`, `LLM_EXTRA_ARGS` and `LLM_PARALLEL` accept `none`, which
@@ -170,7 +170,8 @@ search servers (those belong to the chat). The public port then serves `/mcp`,
 `/images/` and `/health`, and ComfyUI's port takes its own token, not the chat's
 password (the sign-in page says so).
 
-Outside Runpod, set `STACK_PUBLIC_URL` to the address the client uses (for example
+On Vast.ai the address is `http://<ip>:<port>/mcp`, printed in the instance's log (see
+[Run on Vast.ai](#run-on-vastai)). On any other server, set `STACK_PUBLIC_URL` to the address the client uses (for example
 `https://my-server.example`, with HTTPS in front of port 8080). arthouse only accepts
 requests addressed to that host or to `localhost`, so without it a remote client gets
 HTTP 421. On your own machine the default, `http://localhost:8080`, already fits.
@@ -304,7 +305,7 @@ Run it outside Runpod with a config:
 docker run --gpus all -p 8080:8080 -p 8188:8188 -v comfyui:/workspace \
     -e CONFIG_URL=https://raw.githubusercontent.com/tcpassos/arthouse/main/models/anima/comfyforge.json \
     -e WEBUI_ADMIN_PASSWORD=<your password> \
-    tcpassos/comfyui-cloud-chat:0.26.0
+    tcpassos/comfyui-cloud-chat:0.26.1
 ```
 
 Build args: `LLAMA_CPP_REF` (default `v1.2.0`), `CUDA_ARCHS` (default
@@ -362,7 +363,7 @@ works. When the template sets no password for the chat, ComfyUI's sign-in page s
 what to do instead.
 
 The token is `COMFYUI_TOKEN` when set (use a Runpod secret; it is not printed), else
-`OPEN_BUTTON_TOKEN` (Vast.ai), else one generated on the first boot, kept in
+`OPEN_BUTTON_TOKEN` (Vast.ai, when its Open button leads to ComfyUI), else one generated on the first boot, kept in
 `/workspace/.comfyui-token` and printed as a link in the pod's log (with a chat password
 too). Scripts and a local arthouse send the header `Authorization: Bearer <token>`
 (`ARTHOUSE_COMFYUI_AUTH`). The sign-in page and the pod's log say what to type. nginx's
@@ -375,6 +376,25 @@ services.
 Whoever gets into ComfyUI can run code on the pod, and the chat's password and tokens
 are files on the same volume. The chat does not need port 8188: leave `8188/http` out of
 the pod's ports to keep ComfyUI closed altogether.
+
+## Run on Vast.ai
+
+The template is
+**[ComfyUI Chat One-Click Deploy](https://cloud.vast.ai/?ref_id=548627&creator_id=548627&name=ComfyUI%20Chat%20One-Click%20Deploy)**;
+its readme has the steps. What is different from Runpod:
+
+- **Plain HTTP.** Vast maps each port straight to the machine, so the chat is at
+  `http://<ip>:<port>`, and nothing encrypts the password or `ARTHOUSE_HTTP_TOKEN` on the
+  way. Use values you use nowhere else, or an SSH tunnel
+  (`ssh -p <ssh port> root@<ip> -L 8080:localhost:8080`, then `http://localhost:8080`).
+- **A static IP.** The image links in the chats hold the instance's address, so the
+  template only lists machines whose IP does not change.
+- **One disk** for the models, the LLM and the chats, set when you rent and not changed
+  later. Destroying the instance deletes it.
+- **`OPEN_BUTTON_PORT=8080`** makes Vast's Open button lead to the chat. With it,
+  `OPEN_BUTTON_TOKEN` does not open ComfyUI, whose sign-in page takes the chat's password.
+- **The chat on your own computer** ([`arthouse-chat`](lite/README.md)) does not use an
+  arthouse on Vast.ai: it sends the token over HTTPS only.
 
 ## The parts under the chat
 
@@ -403,6 +423,7 @@ Each image release pins its defaults:
 
 | Image | arthouse (`ARTHOUSE_REF`) | Open WebUI | llama.cpp | mcp-danbooru |
 |---|---|---|---|---|
+| `comfyui-cloud-chat:0.26.1` (built on `comfyui-cloud:0.26.1`; it knows its address on Vast.ai; `arthouse-chat` has no 0.26.1) | `v0.26.0` (template and image default) | 0.14.0 | v1.2.0 | `v0.4.0` |
 | `comfyui-cloud-chat:0.26.0` (built on `comfyui-cloud:0.25.0`), `arthouse-chat:0.26.0` (its Compose also runs arthouse, `tcpassos/arthouse:0.26.0`, and takes no older images) | `v0.26.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.4.0` |
 | `comfyui-cloud-chat:0.25.0` (built on `comfyui-cloud:0.25.0`), `arthouse-chat:0.25.0` (its Compose can also run arthouse, `tcpassos/arthouse:0.25.0`, beside the chat) | `v0.25.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.3.0` |
 | `comfyui-cloud-chat:0.24.0`, `arthouse-chat:0.24.0` (every LLM in the chat has arthouse, and the pod's LLM can come from the config; an older image ignores the config's `chat` block) | `v0.24.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.3.0` |
