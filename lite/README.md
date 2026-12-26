@@ -134,6 +134,23 @@ address you asked the chat to connect to is remembered and comes before `COMFYUI
 
 ## Updating
 
+From 0.25.0 or older, read the notes below first. In the folder with your `.env`, run these
+two lines, one after the other (on Linux and macOS, write `curl` in place of `curl.exe`):
+
+```
+curl.exe -fLO https://github.com/tcpassos/arthouse-chat/releases/latest/download/compose.yaml
+docker compose up -d
+```
+
+The first replaces `compose.yaml` with the one of the newest release, and the second
+downloads its images and restarts the chat. If the first shows an error, run it again
+before the second: the chat that is running is not affected. Your `.env`, the chats and the
+pictures stay. Changes of your own to `compose.yaml` are lost: keep them in a
+`compose.override.yaml` beside it, which Docker Compose adds by itself. Open WebUI's
+database does not go back to an older version.
+
+Settings that are new are listed under [Settings](#settings), and all have a default.
+
 **From 0.25.0:** `COMPOSE_PROFILES` and `CIVITAI_ACCOUNT_LEVEL` are no longer needed, nor is
 `ARTHOUSE_HTTP_TOKEN` with arthouse here. A filled-in `.env` works as it is, and the token in
 it is kept. `ARTHOUSE_MCP_URL` alone now says where arthouse is: with arthouse here, make sure
@@ -144,11 +161,6 @@ change `ARTHOUSE_PORT` if another program has it.
 **From 0.24.0 or older:** `.env` is now read by Docker Compose, which gives quotes, `$` and a
 `#` after a space their own meaning. If your password has one of them, change it in the chat
 first, and then in `.env`.
-
-Download the zip again and replace `compose.yaml` with the new one, keeping your `.env`.
-Then run `docker compose up -d`, which downloads the new images. Open WebUI's database
-does not go back to an older version. Settings that are new are in the new
-`.env.example`, and all have a default.
 
 ## The LLM
 
