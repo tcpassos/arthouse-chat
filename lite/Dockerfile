@@ -32,7 +32,7 @@ RUN mkdir -p /out/arthouse/skills && cd /src/arthouse \
 
 # ----- The chat ------------------------------------------------------------------
 FROM python:3.12-slim
-ARG OPEN_WEBUI_VERSION=0.14.0
+ARG OPEN_WEBUI_VERSION=0.14.3
 
 RUN pip install --no-cache-dir uv
 COPY --from=node /usr/local/bin/node /usr/local/bin/node

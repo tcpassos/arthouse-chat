@@ -457,7 +457,7 @@ keep_running open-webui env \
     fi
     : > "$LOGS/provision.log"
     for _ in 1 2 3 4 5; do
-        OWUI_DATA="$OWUI_DATA" LLM_ALIAS="$LLM_ALIAS" \
+        OWUI_DATA="$OWUI_DATA" WEBUI_URL="$PUBLIC_URL" LLM_ALIAS="$LLM_ALIAS" \
             LLM_BASE_URL="$POD_LLM_URL" LLM_API_KEY= ARTHOUSE_SKILLS_FROM=disk \
             python3 /usr/local/bin/arthouse-provision-webui >> "$LOGS/provision.log" 2>&1 && break
         sleep 10

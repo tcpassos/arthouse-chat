@@ -152,6 +152,7 @@ DEFAULT_ADMIN_EMAIL = "admin@arthouse.local"
 NO_LOGIN_EMAIL = "admin@localhost"
 #: "off": Open WebUI runs without one (lite/start.sh).
 LOGIN = os.environ.get("ARTHOUSE_CHAT_LOGIN", "") != "off"
+WEBUI_URL = os.environ.get("WEBUI_URL", "")
 # The project was called easel until 0.7.0. A volume from before keeps its admin
 # account, and its tool server, models and state file are replaced by the new ones.
 OLD_NAME = "easel"
@@ -377,12 +378,24 @@ def sign_in(email: str, password: str) -> str | None:
     return token
 
 
-def close_signup(token: str) -> None:
+def set_admin_config(token: str) -> None:
+    """Close sign-up, and tell Open WebUI the address it is opened at now.
+
+    Open WebUI keeps the address of its first start in its database, whatever WEBUI_URL
+    says later. It refuses the live connection of a page at any other address, and the
+    replies then show only after a reload: on a new pod with an old volume, for one.
+    Empty, it goes by the address of each request.
+    """
     cfg = call("/api/v1/auths/admin/config", token=token)
-    if cfg.get("ENABLE_SIGNUP"):
-        cfg["ENABLE_SIGNUP"] = False
-        call("/api/v1/auths/admin/config", cfg, token)
+    wanted = {"ENABLE_SIGNUP": False, "WEBUI_URL": WEBUI_URL}
+    changed = [key for key, value in wanted.items() if cfg.get(key) != value]
+    if not changed:
+        return
+    call("/api/v1/auths/admin/config", {**cfg, **wanted}, token)
+    if "ENABLE_SIGNUP" in changed:
         print("[webui] sign-up closed", flush=True)
+    if "WEBUI_URL" in changed:
+        print(f"[webui] address: {WEBUI_URL or 'the one of each request'}", flush=True)
 
 
 def server_id(connection: dict) -> str:
@@ -398,7 +411,7 @@ def arthouse_auth() -> dict:
     conversation, which Open WebUI fills in on each request. The language model neither
     writes nor sees them. An older arthouse gets its token as the bearer, as before.
 
-    Open WebUI 0.14.0 runs a chat with no session behind it (its timers and some
+    Open WebUI 0.14.3 runs a chat with no session behind it (its timers and some
     automations) without a token, and a "session" connection then fails: arthouse is
     not offered in those runs. The chat image uses neither.
 
@@ -950,7 +963,7 @@ def main() -> None:
               flush=True)
         print("[webui] ready (setup skipped)", flush=True)
         return
-    close_signup(token)
+    set_admin_config(token)
     said = ""
     while True:
         try:

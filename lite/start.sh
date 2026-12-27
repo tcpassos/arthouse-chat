@@ -111,11 +111,12 @@ keep_running civitai "${no_secrets[@]}" \
 keep_running danbooru "${no_secrets[@]}" \
     DANBOORU_TRANSPORT=http DANBOORU_HTTP_HOST=127.0.0.1 DANBOORU_HTTP_PORT=8766 \
     DANBOORU_HTTP_TOKEN="$DANBOORU_HTTP_TOKEN" /opt/mcp-danbooru/bin/mcp-danbooru
+# No WEBUI_URL: it opens at both localhost and 127.0.0.1, and Open WebUI takes only one.
 keep_running open-webui "${no_secrets[@]}" \
     DATA_DIR="$OWUI_DATA" HF_HOME=/data/hf \
     WEBUI_SECRET_KEY="$(cat "$OWUI_DATA/secret-key")" \
     "${admin[@]}" \
-    WEBUI_URL="http://localhost:$CHAT_PORT" \
+    WEBUI_URL= \
     CORS_ALLOW_ORIGIN="http://localhost:$CHAT_PORT;http://127.0.0.1:$CHAT_PORT" \
     OPENAI_API_BASE_URL="$LLM_BASE_URL" OPENAI_API_KEY="${LLM_API_KEY:-none}" \
     arthouse-run-open-webui "${serve[@]}"
