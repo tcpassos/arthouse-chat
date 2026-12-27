@@ -1,6 +1,6 @@
 """Let an MCP App page call its own page-only tools without a "Tool call" dialog.
 
-Open WebUI 0.14.0 asks the user to confirm every tools/call an MCP App page makes,
+Open WebUI 0.14.3 asks the user to confirm every tools/call an MCP App page makes,
 even for tools the server marked `_meta.ui.visibility: ["app"]`, which the model can
 never call and which exist only to carry what the user did on the page (arthouse's
 save_mask, save_sketch, save_picture, scene_edit). Each click on the page's own
@@ -70,9 +70,12 @@ MESSAGE = re.compile(r'if\(![\w$]+\|\|![\w$]+\|\|!await '
 
 def patch_frontend():
     chunks = root / "frontend" / "_app" / "immutable" / "chunks"
-    hits = [p for p in chunks.glob("*.js") if '"Tool call cancelled"' in p.read_text(encoding="utf-8")]
+    # Saved artifacts have a "Tool call" dialog of their own, which stays as it is: only
+    # the MCP App page tells the page which tool opened it (`toolInfo`).
+    hits = [p for p in chunks.glob("*.js")
+            if '"Tool call cancelled"' in (text := p.read_text(encoding="utf-8")) and RESOURCE.search(text)]
     if len(hits) != 1:
-        sys.exit(f"expected one frontend chunk with the tool call dialog, found {len(hits)}")
+        sys.exit(f"expected one frontend chunk with the MCP App tool call dialog, found {len(hits)}")
     path = hits[0]
     text = path.read_text(encoding="utf-8")
     resources = RESOURCE.findall(text)

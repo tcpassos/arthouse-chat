@@ -147,7 +147,8 @@ downloads its images and restarts the chat. If the first shows an error, run it 
 before the second: the chat that is running is not affected. Your `.env`, the chats and the
 pictures stay. Changes of your own to `compose.yaml` are lost: keep them in a
 `compose.override.yaml` beside it, which Docker Compose adds by itself. Open WebUI's
-database does not go back to an older version.
+database does not go back to an older version. After an update of Open WebUI, a chat with a
+password may ask you to sign in again.
 
 Settings that are new are listed under [Settings](#settings), and all have a default.
 

@@ -1,6 +1,6 @@
 """Show MCP progress notifications as Open WebUI's status line, under the reply.
 
-Open WebUI 0.14.0 asks MCP servers for no progress (its call_tool passes no
+Open WebUI 0.14.3 asks MCP servers for no progress (its call_tool passes no
 progress_callback), so arthouse's "Loading the model", "Step 12 of 20" never reach
 the chat. This patch passes a callback that turns each notification into a `status`
 event, the same grey line Open WebUI shows for its own web search, and hides the line

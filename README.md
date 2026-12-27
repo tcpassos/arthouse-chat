@@ -42,7 +42,7 @@ On Runpod it is the template **ComfyUI One-Click Deploy + Chat**: its text is
 | `LLM_PARALLEL` | `1` | Conversations llama-server answers at the same time, each with its own `LLM_CTX` (`-np`; the default preset uses `2`) |
 | `LLM_EXTRA_ARGS` | — | More `llama-server` flags, e.g. `--reasoning-budget 512` |
 | `CHAT` | the config's, or `on` | `off`: no chat and no LLM, only ComfyUI and arthouse, for an MCP client elsewhere (see [arthouse for a client outside the pod](#arthouse-for-a-client-outside-the-pod)) |
-| `STACK_PUBLIC_URL` | the address Runpod or Vast.ai gives the port, else `http://localhost:8080` | The address of the chat's port as browsers and clients reach it. Image links and `/mcp`'s host check use it. Set it on any other server, or for a domain of your own |
+| `STACK_PUBLIC_URL` | the address Runpod or Vast.ai gives the port, else `http://localhost:8080` | The address of the chat's port as browsers and clients reach it. Image links and `/mcp`'s host check use it, and at any other address the chat's replies show only after a reload. Set it on any other server, or for a domain of your own |
 | `ARTHOUSE_HTTP_TOKEN` | — | Opens arthouse's `/mcp` on the chat's port, for a client outside the pod. At least 24 characters, best from a Runpod secret. Required with `CHAT=off` |
 
 `LLM_SHA256`, `MMPROJ_URL`, `MMPROJ_SHA256`, `LLM_EXTRA_ARGS` and `LLM_PARALLEL` accept `none`, which
@@ -309,14 +309,14 @@ docker run --gpus all -p 8080:8080 -p 8188:8188 -v comfyui:/workspace \
 ```
 
 Build args: `LLAMA_CPP_REF` (default `v1.2.0`), `CUDA_ARCHS` (default
-`80;86;89;90;120`), `BUILD_JOBS` (default 4), `OPEN_WEBUI_VERSION` (default `0.14.0`),
+`80;86;89;90;120`), `BUILD_JOBS` (default 4), `OPEN_WEBUI_VERSION` (default `0.14.3`),
 `BASE_IMAGE` (its CUDA is the one the image uses). Up to 0.24.0 each version was built on
 the base image tagged `latest` at the time.
 
 A newer Open WebUI changes its database the first time it starts on a volume, and the
-older version cannot open it afterwards. Going from 0.13.5 to 0.14.0 kept the accounts,
-the settings this image makes and the conversations; to be able to go back, copy
-`/workspace/open-webui` first.
+older version cannot open it afterwards. Going from 0.14.0 to 0.14.3 kept the account,
+the settings this image makes and the conversations, and asks everyone to sign in again; to
+be able to go back, copy `/workspace/open-webui` first.
 
 Versions up to 0.3.1 were published as `tcpassos/easel-stack`. Up to 0.24.0 this code was
 in the `chat/` folder of [comfyui-docker](https://github.com/tcpassos/comfyui-docker), and its history came along.
@@ -386,7 +386,8 @@ its readme has the steps. What is different from Runpod:
 - **Plain HTTP.** Vast maps each port straight to the machine, so the chat is at
   `http://<ip>:<port>`, and nothing encrypts the password or `ARTHOUSE_HTTP_TOKEN` on the
   way. Use values you use nowhere else, or an SSH tunnel
-  (`ssh -p <ssh port> root@<ip> -L 8080:localhost:8080`, then `http://localhost:8080`).
+  (`ssh -p <ssh port> root@<ip> -L 8080:localhost:8080`, then `http://localhost:8080`, with
+  `STACK_PUBLIC_URL` set to that address).
 - **A static IP.** The image links in the chats hold the instance's address, so the
   template only lists machines whose IP does not change.
 - **One disk** for the models, the LLM and the chats, set when you rent and not changed
@@ -434,7 +435,7 @@ Each image release pins its defaults:
 | `comfyui-cloud-chat:0.20.0` | `v0.20.0` (template and image default) | 0.14.0 | v1.2.0 | `v0.2.0` |
 | `comfyui-cloud-chat:0.19.0` | `v0.19.0` (template and image default) | 0.14.0 | v1.2.0 | `master` |
 | `comfyui-cloud-chat:0.18.1` | `v0.18.1` (template; image default `main`) | 0.14.0 | v1.1.0 | `master` |
-| next | its release tag (image default too) | 0.14.0 | see `LLAMA_CPP_REF` | `v0.4.0` |
+| next | its release tag (image default too) | 0.14.3 | see `LLAMA_CPP_REF` | `v0.4.0` |
 
 On every boot, `arthouse-install-apps` resolves `ARTHOUSE_REF` and `DANBOORU_REF` to a commit
 and installs each into `/workspace/apps/`, unless that commit is already there. The

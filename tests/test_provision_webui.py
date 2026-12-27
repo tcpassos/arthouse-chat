@@ -23,7 +23,7 @@ MINE = "https://openrouter.ai/api/v1"
 def load(monkeypatch, **env):
     for name in ("ARTHOUSE_SHARES_ATTACHMENTS", "ARTHOUSE_SKILLS_FROM", "LLM_BASE_URL",
                  "LLM_API_KEY", "LLM_ALIAS", "LLM_CTX", "DANBOORU_HTTP_TOKEN",
-                 "WEBUI_ADMIN_EMAIL"):
+                 "WEBUI_ADMIN_EMAIL", "WEBUI_URL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ARTHOUSE_HTTP_TOKEN", "arthouse-token")
     for name, value in env.items():
@@ -403,6 +403,15 @@ def test_the_pod_setup_is_the_same_on_a_second_boot(setup, webui):
     assert json.dumps([webui.models, webui.skills, webui.config], sort_keys=True) == first
     params = webui.config["/api/v1/system_model/config"]["SYSTEM_MODEL_PARAMS"]
     assert params == {"max_tokens": 1200, "custom_params": {"reasoning_budget_tokens": "0"}}
+
+
+@pytest.mark.parametrize("address", ["https://newpod-8080.proxy.runpod.net", ""])
+def test_the_address_is_the_one_of_this_boot(setup, webui, address):
+    saved = webui.config["/api/v1/auths/admin/config"]
+    saved.update(WEBUI_URL="https://oldpod-8080.proxy.runpod.net", DEFAULT_USER_ROLE="pending")
+    setup(WEBUI_URL=address).set_admin_config("t")
+    assert webui.config["/api/v1/auths/admin/config"] == {
+        "ENABLE_SIGNUP": False, "WEBUI_URL": address, "DEFAULT_USER_ROLE": "pending"}
 
 
 def test_the_summary_suits_a_provider_added_beside_the_pods_llm(setup, webui):
