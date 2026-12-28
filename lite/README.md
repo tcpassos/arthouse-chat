@@ -134,7 +134,7 @@ address you asked the chat to connect to is remembered and comes before `COMFYUI
 
 ## Updating
 
-From 0.25.0 or older, read the notes below first. In the folder with your `.env`, run these
+Read the notes below for your version first. In the folder with your `.env`, run these
 two lines, one after the other (on Linux and macOS, write `curl` in place of `curl.exe`):
 
 ```
@@ -151,6 +151,9 @@ database does not go back to an older version. After an update of Open WebUI, a 
 password may ask you to sign in again.
 
 Settings that are new are listed under [Settings](#settings), and all have a default.
+
+**From 0.26.0:** Open WebUI goes from 0.14.0 to 0.14.3 and changes its database. To be able to go
+back, copy the volume `arthouse-chat` first, with the chat stopped.
 
 **From 0.25.0:** `COMPOSE_PROFILES` and `CIVITAI_ACCOUNT_LEVEL` are no longer needed, nor is
 `ARTHOUSE_HTTP_TOKEN` with arthouse here. A filled-in `.env` works as it is, and the token in
