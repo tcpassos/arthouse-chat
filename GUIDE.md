@@ -196,6 +196,11 @@ the card kept in RAM: 27 clips of 5 seconds at draft size all finished, in about
 recorded. Longer or larger clips finished too: 5 seconds of H3 at 1 MP in 5 min 49 s, 10
 seconds of LTX in 3 min 55 s and 5 seconds of Wan at 720p in 15 min 38 s. The current default leaves about 10 GB more of the card to them.
 
+These figures for ComfyUI predate 0.28.1. From 0.28.1 on it keeps the models it used loaded
+between images, and frees them when it needs the room. Measured on an A40 (48 GB) beside the
+LLM (2026-12-28), the whole card peaked at 39.5 GB with Anima and Krea 2 taking turns, and at
+44.3 GB with Wan 2.2 at 480 after them.
+
 ## The chat on your own computer
 
 To keep the chats on your computer and pay for the pod only while it draws, run
