@@ -37,7 +37,9 @@ download, which the chat offers. Krea 2 follows one person, Anima up to two.
 To pick a pose, an expression or clothes from pictures, ask to see the options. The
 [Tagbook](https://huggingface.co/spaces/tcpassos/tagbook) opens in the chat, with Danbooru's
 tags by group, and what you pick there goes to the chat. It is made for Anima, which was
-trained on these tags.
+trained on these tags. To choose an anime or game character by looking, ask to see the
+[characters](https://huggingface.co/spaces/tcpassos/danbooru-characters): their looks, clothes and
+versions open in the chat in the same way.
 
 ## Video
 
