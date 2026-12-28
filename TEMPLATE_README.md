@@ -5,7 +5,7 @@ before, on port 8188. The chat is on port 8080: you describe the scene in plain 
 LLM writes the prompt, renders the image in ComfyUI, checks the preview and fixes what
 came out different.
 
-Image: `tcpassos/comfyui-cloud-chat:0.28.0`, built on `tcpassos/comfyui-cloud`.
+Image: `tcpassos/comfyui-cloud-chat:0.28.1`, built on `tcpassos/comfyui-cloud`.
 This page has what you need to start. The rest is in the
 [full guide](https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md).
 

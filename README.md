@@ -305,7 +305,7 @@ Run it outside Runpod with a config:
 docker run --gpus all -p 8080:8080 -p 8188:8188 -v comfyui:/workspace \
     -e CONFIG_URL=https://raw.githubusercontent.com/tcpassos/arthouse/main/models/anima/comfyforge.json \
     -e WEBUI_ADMIN_PASSWORD=<your password> \
-    tcpassos/comfyui-cloud-chat:0.28.0
+    tcpassos/comfyui-cloud-chat:0.28.1
 ```
 
 Build args: `LLAMA_CPP_REF` (default `v1.2.0`), `CUDA_ARCHS` (default
@@ -425,6 +425,7 @@ Each image release pins its defaults:
 
 | Image | arthouse (`ARTHOUSE_REF`) | Open WebUI | llama.cpp | mcp-danbooru |
 |---|---|---|---|---|
+| `comfyui-cloud-chat:0.28.1` (built on `comfyui-cloud:0.28.1`; ComfyUI keeps its models loaded between images, so the next one with the same model starts sooner; `arthouse-chat` has no 0.28.1) | `v0.28.0` (template and image default) | 0.14.3 | v1.2.0 | `v0.7.0` |
 | `comfyui-cloud-chat:0.28.0` (built on `comfyui-cloud:0.28.0`, with ComfyUI v0.50.0), `arthouse-chat:0.28.0` (there is no 0.27.0 of the images) | `v0.28.0` (template and image default) | 0.14.3 | v1.2.0 (not in `arthouse-chat`) | `v0.7.0` |
 | `comfyui-cloud-chat:0.26.1` (built on `comfyui-cloud:0.26.1`; it knows its address on Vast.ai; `arthouse-chat` has no 0.26.1) | `v0.26.0` (template and image default) | 0.14.0 | v1.2.0 | `v0.4.0` |
 | `comfyui-cloud-chat:0.26.0` (built on `comfyui-cloud:0.25.0`), `arthouse-chat:0.26.0` (its Compose also runs arthouse, `tcpassos/arthouse:0.26.0`, and takes no older images) | `v0.26.0` (template and image default) | 0.14.0 | v1.2.0 (not in `arthouse-chat`) | `v0.4.0` |
