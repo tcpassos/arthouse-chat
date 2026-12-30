@@ -267,9 +267,9 @@ characters. You only touch this to pin a version. The image model is not set her
 chat draws with the model whose files the config installed. With files for more than one
 model, the chat picks by the request, and you can say which one you want.
 
-| Variable | In the template | What for |
+| Variable | Default | What for |
 |---|---|---|
-| `ARTHOUSE_REF`, `DANBOORU_REF` | a tag or commit | Version of arthouse and mcp-danbooru |
+| `ARTHOUSE_REF`, `DANBOORU_REF` | the release's (a tag or commit) | Version of arthouse and mcp-danbooru |
 
 The template's `CONFIG_URL` is
 `https://raw.githubusercontent.com/tcpassos/arthouse/<ARTHOUSE_REF>/models/anima/comfyforge.json`,

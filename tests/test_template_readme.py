@@ -1,6 +1,7 @@
-"""TEMPLATE_README.md is the readme of the Runpod template. Runpod's console refuses
-to save template overrides (the pod's variables) when the readme is over its limit, while
-the API that publishes the template accepts it.
+"""TEMPLATE_README.md is the readme of the Runpod template. It is pasted in Runpod's
+console, because the REST API cannot write it: `npm run runpod-template` in comfyforge says
+when the live text is out of date. The text names no version, so most releases leave it as
+it is. The console refuses a readme over its limit, and then the pod's variables too.
 Run: python3 -m pytest tests/test_template_readme.py"""
 import pathlib
 import re
@@ -15,6 +16,10 @@ GUIDE_URL = "https://github.com/tcpassos/arthouse-chat/blob/main/GUIDE.md"
 def test_fits_runpod_with_room():
     assert len(README) <= RUNPOD_LIMIT - ROOM, (
         f"{len(README)} characters: move details to GUIDE.md")
+
+
+def test_names_no_version():
+    assert not re.search(r"comfyui-cloud-chat:|\bv?0\.\d+\.\d+\b", README)
 
 
 def test_links_to_the_guide_have_a_heading():
