@@ -417,7 +417,7 @@ a restart, not a new image:
 | Variable | Default | Meaning |
 |---|---|---|
 | `ARTHOUSE_REF`, `ARTHOUSE_REPO` | the release's tag (`v0.28.0`), `https://github.com/tcpassos/arthouse` | arthouse version installed on boot: branch, tag or commit |
-| `DANBOORU_REF`, `DANBOORU_REPO` | `v0.7.0`, `https://github.com/tcpassos/mcp-danbooru` | mcp-danbooru version installed on boot: branch, tag or commit. Images up to 0.19.0 use `master`, which stays frozen at 0.1.0 (the last version named `mcp-danbooru-characters`) |
+| `DANBOORU_REF`, `DANBOORU_REPO` | `v0.8.0`, `https://github.com/tcpassos/mcp-danbooru` | mcp-danbooru version installed on boot: branch, tag or commit. Images up to 0.19.0 use `master`, which stays frozen at 0.1.0 (the last version named `mcp-danbooru-characters`) |
 | `ARTHOUSE_RENDER_WAIT` | `170` | Seconds one call waits before answering that a render, or an install, is still running |
 | `STACK_PORT` | `8080` | The chat's port |
 
@@ -438,7 +438,7 @@ Each image release pins its defaults:
 | `comfyui-cloud-chat:0.20.0` | `v0.20.0` (template and image default) | 0.14.0 | v1.2.0 | `v0.2.0` |
 | `comfyui-cloud-chat:0.19.0` | `v0.19.0` (template and image default) | 0.14.0 | v1.2.0 | `master` |
 | `comfyui-cloud-chat:0.18.1` | `v0.18.1` (template; image default `main`) | 0.14.0 | v1.1.0 | `master` |
-| next | its release tag (image default too) | 0.14.3 | see `LLAMA_CPP_REF` | `v0.7.0` |
+| next | its release tag (image default too) | 0.14.3 | see `LLAMA_CPP_REF` | `v0.8.0` |
 
 On every boot, `arthouse-install-apps` resolves `ARTHOUSE_REF` and `DANBOORU_REF` to a commit
 and installs each into `/workspace/apps/`, unless that commit is already there. The
